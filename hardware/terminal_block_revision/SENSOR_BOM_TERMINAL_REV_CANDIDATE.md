@@ -1,5 +1,5 @@
 # Sensorplatine – Stückliste Schraubklemmen-Revision (Entwurf)
-Stand: 28.11.2026. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb, Blob 6bac77d93dcca548f4fe8717edc1c10dd2c1777d; Werte aus SENSOR_PCB_BOM_REV_A.md. Alle 23 Footprints abgeglichen. Keine Fertigungsfreigabe.
+Stand: 28.11.2026. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb, Blob 03335db74a6e7ae5dd0795b0d805454e8f35c016; Werte aus SENSOR_PCB_BOM_REV_A.md. Alle 23 Footprints abgeglichen. Keine Fertigungsfreigabe.
 
 | Position | Menge | Ausführung | Status |
 |---|---:|---|---|
@@ -17,4 +17,4 @@ Stand: 28.11.2026. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad
 | R_I2C0/1_SDA/SCL | 0 | 4 unbestückte Widerstandspositionen (DNP) | nicht bestellen |
 | H1–H4 | 4 | NPTH Ø3,2 mm | Bohrungen, keine Bauteile |
 
-19 elektrische Footprints, 4 Montagebohrungen; keine Phoenix-Stecker, keine SMD-Bestückung auf Trägerplatine. Die Stückliste enthält keinen aktualisierten Gerber-/Bohrdatensatz. Elektrische Verifikation und KiCad-DRC sind nicht durch die statische Prüfung ersetzt. Keine Preise oder Verfügbarkeit verifiziert. Die C3-Leiterplatte ist nicht Teil dieser Stückliste und nicht freigegeben.
+19 elektrische Footprints, 4 Montagebohrungen; keine Phoenix-Stecker, keine SMD-Bestückung auf Trägerplatine. KiCad 9.0.2 DRC für diesen PCB-Blob: 0 Verstöße, 0 unverbundene Pads, 0 Footprint-Fehler (https://github.com/d4sd1ng/homepage/actions/runs/46160979728). Gerber-/Bohrdatensatz noch nicht exportiert. Reale Bauteilpassung und elektrische Verifikation bleiben offen. Keine Preise oder Verfügbarkeit verifiziert. Die C3-Leiterplatte ist nicht Teil dieser Stückliste und nicht freigegeben.
