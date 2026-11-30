@@ -1,0 +1,51 @@
+name: Sensor PCB DRC and image review
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/sensor-module-mounts-20261130]
+    paths:
+      - '.github/workflows/sensor-terminal-review.yml'
+      - 'hardware/terminal_block_revision/**'
+  pull_request:
+    branches: [feature/terminal-block-revision-20261128]
+    paths:
+      - '.github/workflows/sensor-terminal-review.yml'
+      - 'hardware/terminal_block_revision/**'
+permissions:
+  contents: read
+jobs:
+  sensor-review:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/sensor-module-mounts-20261130')
+    runs-on: [self-hosted, linux, vps]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sensor CAD review
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p sensor-review
+          docker run --rm -v "$PWD:/workspace:ro" -v "$PWD/sensor-review:/reports" -e DEBIAN_FRONTEND=noninteractive debian:trixie bash -c '
+            set -euo pipefail
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends kicad xvfb xauth
+            mkdir -p /root/.config/kicad/9.0
+            printf "%s\n" "(fp_lib_table" "  (lib (name \"Grow_Controller_Sensor\")(type \"KiCad\")(uri \"/workspace/hardware/cad/Grow_Controller_Sensor.pretty\")(options \"\")(descr \"\"))" "  (lib (name \"TerminalBlock_Candidate\")(type \"KiCad\")(uri \"/workspace/hardware/terminal_block_revision/TerminalBlock_Candidate.pretty\")(options \"\")(descr \"\"))" ")" > /root/.config/kicad/9.0/fp-lib-table
+            board=/workspace/hardware/terminal_block_revision/sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb
+            status=0
+            kicad-cli pcb drc --exit-code-violations --all-track-errors --output /reports/sensor_drc.txt "$board" || status=$?
+            cat /reports/sensor_drc.txt
+            kicad-cli pcb export svg --mode-single --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet --output /reports/sensor.svg "$board"
+            xvfb-run -a kicad-cli pcb render --output /reports/sensor-bare.png --width 1800 --height 1200 --side top "$board"
+            exit "$status"
+          '
+      - name: Upload review files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sensor-review
+          path: sensor-review/
+          if-no-files-found: warn
+          retention-days: 7
