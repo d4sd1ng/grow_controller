@@ -41,8 +41,8 @@ Konflikte mit Programmierung/Debugging sind vor Fertigung zu pruefen.
 | OUT3 | Pumpe 4 | Ausgang gesperrt; Produkt offen |
 | OUT4 | Pumpe 5 | Ausgang gesperrt; Produkt offen |
 | OUT5 | Pumpe 6 | Ausgang gesperrt; Produkt offen |
-| OUT6 | Lüftergruppe 1 | Treiber-/Signalanforderungen prüfen |
-| OUT7 | Lüftergruppe 2 | Treiber-/Signalanforderungen prüfen |
+| OUT6 | Lüfter (EIN/AUS, digital) | 1 Kanal für 2 Lüfter am gemeinsamen Treiber |
+| OUT7 | Reserve | Nicht belegt |
 | OUT8–OUT15 | Reserve | Nicht belegt |
 
 **Wichtig:** PCA9685-Ausgänge sind nur Steuersignale, keine Motorversorgung.
@@ -119,7 +119,7 @@ Netzteilgröße, Sicherungsgröße oder Leiterbahnbreite behauptet.
 | LOGIC-PWR | 1 | Versorgung C3/PCA9685 | Konzept |
 | MOTOR-01 … MOTOR-06 | 6 | getrennte Pumpenanschlüsse | nur Anschlussplätze |
 | SSR-01 … SSR-05 | 5 | vorhandene Kleinspannungs-Steuersignale | Eingangsanforderungen der SSR offen |
-| FAN-01 … FAN-02 | 2 | zwei Lüftergruppen | elektrische Signalart offen |
+| FAN-CONTROL | 1 | **GND, 12V, CTRL** — Ein digitales EIN/AUS-Steuersignal für gemeinsamen 12-V-Lüftertreiber (2 Lüfter) | Pin-Belegung festgelegt; Treiber-Schnittstelle offen |
 | SERVICE | 1 | zugänglicher USB-C-/Servicebereich | mechanisch offen |
 
 Diese Gruppen sind eine **Schnittstellenliste**, keine Festlegung auf
@@ -199,7 +199,7 @@ Datenblattbestätigte zusammenpassende Serien:
 | --- | ---: | ---: | --- | --- |
 | PWR-12V | 1 | 2 | MSTB 5,08 | 12-V-Niederspannung, Auslegung offen |
 | SSR-01 … SSR-05 | 5 | 2 | MSTB 5,08 | Nur Steuersignale; individuelle SSR-Prüfung nötig |
-| FAN-CONTROL | 1 | 3 | MSTB 5,08 | Ein gemeinsames Steuersignal für den 12-V-Lüftertreiber; Kontakte noch nicht zugewiesen |
+| FAN-CONTROL | 1 | 3 | MSTB 5,08 | **GND, 12V, CTRL** — Ein Steuersignal (digital EIN/AUS) für den 12-V-Lüftertreiber mit zwei Abgängen |
 | MOTOR-01 … MOTOR-06 | 6 | 2 | MSTB 5,08 | Mechanische Reservierung; aktive Ansteuerung nicht freigegeben |
 
 **Summe:** 12 zweipolige und 1 dreipoliger Steckplatz
@@ -251,13 +251,17 @@ Quellen:
 - https://www.phoenixcontact.com/en-de/products/pcb-connector-mstb-25-3-st-508-1757022
 - https://assets.rs-online.com/image/upload/v1698744215/Datasheets/9a177187be001fcb7f378a85a8dbc040.pdf
 
-### Aktualisierung: gemeinsamer 12-V-Lüftertreiber
+### Aktualisierung: gemeinsamer 12-V-Lüftertreiber (nur EIN/AUS)
 
 **Neue verbindliche Anforderung:** Zwei Lüfter werden über
 **einen gemeinsamen 12-V-Treiber mit zwei Abgängen** betrieben.
 Auf der C3-Steuerplatine ist dafür **ein einziger**
 Treiber-Steckplatz `FAN-CONTROL` reserviert, nicht zwei
 unabhängige Lüftersteueranschlüsse.
+
+**Steuerart:** Der Treiber benötigt **nur ein digitales EIN/AUS-Signal**
+(High = Lüfter an, Low = Lüfter aus). **Kein PWM, keine Dimmung.**
+Das Steuersignal ist ein reiner Logikpegel (3,3 V oder 5 V, je Treiber).
 
 **Softwareabweichung:** Die bestehende `firmware/C3/C3.ino`
 kennt noch `fan_group_1` auf PCA9685 OUT6 und
@@ -268,10 +272,13 @@ erst erfolgen, wenn die tatsächliche Steuerart und
 Schnittstelle des 12-V-Treibers feststehen. OUT7 wird
 nicht automatisch anders belegt.
 
+**PCA9685-Zuordnung angepasst:** Nur **OUT6** für Lüftersteuerung.
+OUT7 wird Reserve. Das globale `/OE` sperrt damit auch den Lüfter.
+
 Offene Treiberdaten: Modell/Typenschild, Versorgung,
 zwei Lastabgänge, Steuereingang samt Pegel-/Strombedarf
 und Eingangsbezugspotential. **12-V-Versorgung allein
-belegt keinen geeigneten PWM- oder Enable-Eingang.**
+belegt keinen geeigneten Enable-Eingang.**
 
 
 ### Klarstellung: zweistufige Abluft
