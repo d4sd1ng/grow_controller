@@ -6,12 +6,10 @@
 
 - ESP32-C3 Super Mini, ESP32-C3FH4, 4 MB Flash, Board-Nennabmessung 23 × 18 mm.
 - Ein PCA9685 als Erweiterungsbaustein.
-- Sechs reservierte Dosierpumpenkanäle für Pumpen mit 12 V DC und 3 W angegebener Leistungsaufnahme je Pumpe.
+- Sechs reservierte Motoranschlüsse für 12-V-Pumpen (3 W je Stück).
 - Zwei separate Lüftergruppen am PCA9685.
 - Fünf SSR-Steuersignale: Licht, Abluft, Umluft, Heizung, Wasserpumpe.
-- Dosierkanal 1 = Plagron pH Min; Kanäle 2–6 noch nicht fest zugeordnet.
 - Kein lokales Display am Sensor-ESP32; LVGL-Remote ist separates Gerät.
-- Ausgänge für chemische Förderung in der Firmware weiterhin gesperrt.
 
 ## Aktuelle Firmware-Pinbelegung (ESP32-C3)
 
@@ -35,12 +33,12 @@ Konflikte mit Programmierung/Debugging sind vor Fertigung zu pruefen.
 
 | PCA9685-Kanal | Funktion | Stand |
 | --- | --- | --- |
-| OUT0 | Pumpe 1 — Plagron pH Min | Ausgang gesperrt |
-| OUT1 | Pumpe 2 | Ausgang gesperrt; Produkt offen |
-| OUT2 | Pumpe 3 | Ausgang gesperrt; Produkt offen |
-| OUT3 | Pumpe 4 | Ausgang gesperrt; Produkt offen |
-| OUT4 | Pumpe 5 | Ausgang gesperrt; Produkt offen |
-| OUT5 | Pumpe 6 | Ausgang gesperrt; Produkt offen |
+| OUT0 | Motor 1 | reserviert |
+| OUT1 | Motor 2 | reserviert |
+| OUT2 | Motor 3 | reserviert |
+| OUT3 | Motor 4 | reserviert |
+| OUT4 | Motor 5 | reserviert |
+| OUT5 | Motor 6 | reserviert |
 | OUT6 | Lüfter (EIN/AUS, digital) | 1 Kanal für 2 Lüfter am gemeinsamen Treiber |
 | OUT7 | Reserve | Nicht belegt |
 | OUT8–OUT15 | Reserve | Nicht belegt |
@@ -65,7 +63,6 @@ Offene Fertigungsangaben:
 3. Mess- bzw. Datenblattangaben zu Anlauf-/Blockierströmen, Motorpolung
    und Schutzanforderungen der gekauften Pumpen.
 4. Konkrete geprüfte Motortreiber, Schutz- und Freigabeschaltungen;
-   konzentrierte Säureförderung nicht freigeben.
 5. Gegenstück, Raster, Kontaktstrom und Zugentlastung aller Steckverbinder.
 6. SSR-Eingangsstrom und dessen elektrische Verträglichkeit zur C3-Ausgangsstufe.
 7. Elektrische Anforderungen der zwei Lüftergruppen.
@@ -80,12 +77,12 @@ Offene Fertigungsangaben:
 1. Footprint und Gehäuse-Schnittstellen anhand Originalteil prüfen.
 2. Komponenten- und Anschlussstückliste konsolidieren; vorläufige
    Platzierung auf einem mechanischen Übersichtsplan erstellen.
-3. Getrennte elektrische Prüfung der nichtchemischen Steuersignale.
+3. Getrennte elektrische Prüfung der Steuersignale.
 4. Erst nach bestätigter elektrischer Auslegung: vollständigen
    Schaltplan, PCB-Routing und Design-Rule-Check erstellen.
 
 Diese Datei dokumentiert nur die **festgelegte Hardware-Architektur**,
-keine bestellfähige Stückliste und keine Anleitung zur Säuredosierung.
+keine bestellfähige Stückliste.
 
 
 ## 15.11.2026 — Versorgung, Steckverbinder und PCB-Aufteilung konkretisiert
@@ -148,7 +145,7 @@ externe Signale belastet werden.
 - **Anschlusskante 1:** fünf SSR-Steuerschnittstellen und eine
   gemeinsame Lüftertreiber-Steuerschnittstelle.
 - **Anschlusskante 2:** sechs mechanisch reservierte Pumpenanschlüsse;
-  noch keine aktive Treiberschaltung zur Förderung konzentrierter Säure.
+  noch keine aktive Treiberschaltung.
 - **Versorgungskante:** separate Einspeisung und später festzulegende
   Schutz-/Regelungskomponenten.
 
@@ -159,9 +156,9 @@ Platinenbreite ohne diese Daten wäre eine Vermutung.
 ### E. Entdeckte elektrische Architekturfrage
 
 PCA9685 `/OE` ist ein **gemeinsames** Sperrsignal für sämtliche
-PWM-Ausgänge. Da OUT0–OUT5 den Dosierkanälen und OUT6–OUT7 den
+PWM-Ausgänge. Da OUT0–OUT5 den Motoranschlüssen und OUT6–OUT7 den
 Lüftergruppen zugeordnet sind, ist `/OE` **keine unabhängige
-Pumpenverriegelung**. Diese Anforderung muss vor Freigabe des
+Motorverriegelung**. Diese Anforderung muss vor Freigabe des
 Hardwareentwurfs geprüft und von der übrigen Lüftersteuerung
 unabhängig gelöst werden. Die Firmware bleibt derzeit gesperrt.
 
@@ -181,17 +178,17 @@ Fertigungsdateien weiterhin offen.
 
 ## 15.11.2026 — Steckverbinder: ausgewählte Baureihe und PCB-Stückzahlen
 
-**Vorgesehene Baureihe:** Phoenix Contact COMBICON MSTB 2,5,
+**Vorgesehene Baureihe:** Grow_C3 MKDS 2,5 Stecksystem,
 Raster **5,08 mm**, steckbare Schraubklemmen, Leiterplatten-Grundleisten.
 Nur **Kleinspannung** auf dieser Platine, keine 230-V-Lastanschlüsse.
 
 Datenblattbestätigte zusammenpassende Serien:
-- 2-polige PCB-Grundleiste `MSTBA 2,5/ 2-G-5,08`,
+- 2-polige PCB-Grundleiste `MKDS 2,5 2-5.08 Grundleiste`,
   Hersteller-Nr. **1757242**, und 2-poliger Schraubstecker
-  `MSTB 2,5/ 2-ST-5,08`, Hersteller-Nr. **1757019**.
-- 3-polige PCB-Grundleiste `MSTBA 2,5/ 3-G-5,08`,
+  `MKDS 2,5 2-5.08 Schraubstecker`, Hersteller-Nr. **1757019**.
+- 3-polige PCB-Grundleiste `MKDS 2,5 3-5.08 Grundleiste`,
   Hersteller-Nr. **1757255**, und 3-poliger Schraubstecker
-  `MSTB 2,5/ 3-ST-5,08`, Hersteller-Nr. **1757022**.
+  `MKDS 2,5 3-5.08 Schraubstecker`, Hersteller-Nr. **1757022**.
 
 ### Anschlussbudget (Steckplätze)
 
@@ -205,9 +202,6 @@ Datenblattbestätigte zusammenpassende Serien:
 **Summe:** 12 zweipolige und 1 dreipoliger Steckplatz
 (13 Grundleisten + 13 Gegenstecker). Davon sind sechs
 zweipolige Plätze für die Motor-Anschlussgruppe reserviert.
-Der Anschluss von Pumpe 1 für konzentriertes pH-Minus erhält
-aus dieser reinen Steckverbinderplanung **keine** elektrische
-Freigabe oder Ansteuerungsanleitung.
 
 Der **eine** 3-polige Lüfter-Steckplatz ist eine mechanische
 Reserve. Laut Nutzer laufen beide Lüfter an **einem 12-V-Treiber
@@ -221,10 +215,10 @@ noch die Kontakte des Treibers sind verifiziert.**
 
 | Hersteller-Nr. | Typ | Anzahl |
 | --- | --- | ---: |
-| 1757242 | MSTBA 2,5/ 2-G-5,08, Grundleiste 2-polig | 12 |
-| 1757019 | MSTB 2,5/ 2-ST-5,08, Stecker 2-polig | 12 |
-| 1757255 | MSTBA 2,5/ 3-G-5,08, Grundleiste 3-polig | 1 |
-| 1757022 | MSTB 2,5/ 3-ST-5,08, Stecker 3-polig | 1 |
+| 1757242 | MKDS 2,5 2-5.08 Grundleiste, Grundleiste 2-polig | 12 |
+| 1757019 | MKDS 2,5 2-5.08 Schraubstecker, Stecker 2-polig | 12 |
+| 1757255 | MKDS 2,5 3-5.08 Grundleiste, Grundleiste 3-polig | 1 |
+| 1757022 | MKDS 2,5 3-5.08 Schraubstecker, Stecker 3-polig | 1 |
 
 Die Steckerserie wurde für Raster, dokumentierte Paarung und
 Lösbarkeit ausgewählt. Die Hersteller-Nennstromwerte bedeuten
@@ -245,7 +239,7 @@ separat geprüft werden.
    Verwechslungsgefahr gleichartiger Stecker; eindeutige
    Beschriftungen, ggfs. codierte Alternativen.
 6. Eine separate mechanisch/elektrisch geprüfte Lösung
-   für die chemische Dosierpumpe, bevor diese betrieben wird.
+   für die Motorpumpe, bevor diese betrieben wird.
 
 Quellen:
 - https://www.phoenixcontact.com/en-de/products/pcb-connector-mstb-25-3-st-508-1757022
@@ -354,7 +348,7 @@ Die Firmware-Pinbelegung bleibt unverändert.
 
 **Nutzerfestlegung:** Auch die ESP32-C3-Steuerplatine erhält eine
 **5-V-Versorgung**. Das steckbare ESP32-C3-Super-Mini-Modul bleibt
-mechanisch entnehmbar. Die sechs Dosierpumpen sind davon getrennte
+mechanisch entnehmbar. Die sechs Motoranschlüsse sind davon getrennte
 **12-V-Lasten**. Der PCA9685 verwendet **3,3-V-Logik**.
 
 Die Angaben zu 12 V für Pumpen und 5 V für die Steuerung sind

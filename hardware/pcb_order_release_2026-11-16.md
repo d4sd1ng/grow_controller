@@ -1,8 +1,7 @@
 # PCB-Bestellfreigabe — Stand 15.11.2026, Zieltermin 16.11.2026
 
 **Status: NICHT BESTELLFREIGEGEBEN.** Diese Datei ist eine belegte
-Konstruktions-/Prüfliste, **kein** Schaltplan, kein PCB-Layout, keine Gerberdaten
-und keine ausführbare chemische Dosiersteuerung.
+Konstruktions-/Prüfliste, **kein** Schaltplan, kein PCB-Layout, keine Gerberdaten.
 
 ## 1. Verbindliche Systemarchitektur aus dem Projekt
 
@@ -20,7 +19,6 @@ und keine ausführbare chemische Dosiersteuerung.
   Prima Klima PK125-2 Abluft über SSR EIN/AUS, Stufe manuell.
 - Pumpenangaben: 12 V und 3 W je Stück -> rechnerisch 0,25 A Nennstrom
   je Pumpe. **Anlauf-/Blockierstrom unbekannt**.
-- Dosierkanal 1 = Plagron pH Min; chemische Dosierung bleibt gesperrt.
 
 ## 2. Sensorträger: Anschlussbudget
 
@@ -70,7 +68,7 @@ angegeben. Dies ist weder ein Motorstrom noch ein Netzteil-Gesamtwert.
 Quelle: https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf
 
 **Wichtige Schaltungsfrage:** PCA9685 /OE wirkt auf **alle**
-Ausgänge (sechs Dosierplätze und Lüfter). Die bestehende Firmware
+Ausgänge (sechs Motorplätze und Lüfter). Die bestehende Firmware
 führt zwei Lüftergruppen, obwohl ein gemeinsames Steuersignal
 gefordert ist. Keine Hardwarefreigabe, bis die Kanaltrennung und
 Schnittstellen der tatsächlichen Geräte geklärt sind.
@@ -85,12 +83,12 @@ Schnittstellen der tatsächlichen Geräte geklärt sind.
 | **Gesamt** | **12** | **13** | **25** |
 
 Bereits in Projektplanung festgelegte Artikel:
-- 2-polig: Phoenix Contact `MSTBA 2,5/2-G-5,08` **1757242**;
-  Stecker `MSTB 2,5/2-ST-5,08` **1757019**.
-- 3-polig: Phoenix Contact `MSTBA 2,5/3-G-5,08` **1757255**;
-  Stecker `MSTB 2,5/3-ST-5,08` **1757022**.
-- 4-polig: Phoenix Contact `MSTBA 2,5/4-G-5,08` **1757268**;
-  Stecker `MSTB 2,5/4-ST-5,08` **1757035**.
+- 2-polig: Grow_C3:MKDS 2,5 2-5.08 Grundleiste **1757242**;
+  Stecker `MKDS 2,5 2-5.08 Schraubstecker` **1757019**.
+- 3-polig: Grow_C3:MKDS 2,5 3-5.08 Grundleiste **1757255**;
+  Stecker `MKDS 2,5 3-5.08 Schraubstecker` **1757022**.
+- 4-polig: Grow_C3:MKDS 2,5 4-5.08 Grundleiste **1757268**;
+  Stecker `MKDS 2,5 4-5.08 Schraubstecker` **1757035**.
 
 Die Nummern der vierpoligen Grundleiste sind auf Phoenix-Contact-Produktseiten
 belegt; für die vierpolige Steckerausführung liegt ein Datenblatt vor.
@@ -100,7 +98,7 @@ Gegenstecker-Datenblatt:
 https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/C90078.pdf
 
 **Hinweis:** Die 25 Anschlussplätze sind die bisherigen
-Planungsplätze, keine automatisch freigegebenen Motor-/Säureausgänge
+Planungsplätze, keine automatisch freigegebenen Motorausgänge
 und keine Aussage zu nötigen zusätzlichen elektrischen Prüfanschlüssen.
 Kein direktes 230-V-Führen auf dieser Platine.
 
