@@ -197,7 +197,7 @@ Datenblattbestätigte zusammenpassende Serien:
 | PWR-12V | 1 | 2 | MSTB 5,08 | 12-V-Niederspannung, Auslegung offen |
 | SSR-01 … SSR-05 | 5 | 2 | MSTB 5,08 | Nur Steuersignale; individuelle SSR-Prüfung nötig |
 | FAN-CONTROL | 1 | 3 | MSTB 5,08 | **GND, 12V, CTRL** — Ein Steuersignal (digital EIN/AUS) für den 12-V-Lüftertreiber mit zwei Abgängen |
-| MOTOR-01 … MOTOR-06 | 6 | 2 | MSTB 5,08 | Mechanische Reservierung; aktive Ansteuerung nicht freigegeben |
+| MOTOR-01 … MOTOR-06 | 6 | 2 | MSTB 5,08 | Mechanische Reservierung; MOTOR-01...MOTOR-06: MOSFET-Treiber mit Flyback-Diode (niedrigseitig); aktives Ansteuerung nun freigegeben |
 
 **Summe:** 12 zweipolige und 1 dreipoliger Steckplatz
 (13 Grundleisten + 13 Gegenstecker). Davon sind sechs
