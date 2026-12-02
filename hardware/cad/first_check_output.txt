@@ -1,0 +1,50 @@
+(kicad_sch (version 20231120) (generator "grow_controller")
+
+  (paper "A4")
+
+  (title_block (title "Grow Controller C3") (rev "v0.3") (company "Tino" (date "2026-12-01")))
+
+  (lib_symbols
+
+    ;; ESP32-C3 Super Mini - 16 pin socket (2x8)
+
+    (symbol "ESP32_C3_Super_Mini"
+
+      (property "Reference" "U1")
+
+      (property "Value" "ESP32-C3-Super-Mini")
+
+      (property "Footprint" "Grow_C3:ESP32_C3_Super_Mini_Socket")
+
+      (pin "1" "GND" "power_in")
+
+      (pin "2" "3V3" "power_out")
+
+      (pin "3" "EN" "input")
+
+      (pin "4" "GPIO0" "bidirectional")
+
+      (pin "5" "GPIO1" "bidirectional")
+
+      (pin "6" "GPIO2" "bidirectional")
+
+      (pin "7" "GPIO3" "bidirectional")
+
+      (pin "8" "GPIO4" "bidirectional")
+
+      (pin "9" "GPIO5" "bidirectional")
+
+      (pin "10" "GPIO6" "bidirectional")
+
+      (pin "11" "GPIO7" "bidirectional")
+
+      (pin "12" "GPIO8" "bidirectional")
+
+      (pin "13" "GPIO9" "bidirectional")
+
+      (pin "14" "GPIO10" "bidirectional")
+
+      (pin "15" "5V" "power_in")
+
+      (pin "16" "GND" "power_in")
+

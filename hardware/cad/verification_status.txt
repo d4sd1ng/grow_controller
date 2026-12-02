@@ -1,0 +1,4 @@
+ls: Zugriff auf 'reconstructed_c3.kicad_*' nicht möglich: Datei oder Verzeichnis nicht gefunden
+ls: Zugriff auf 'final*.kicad_pcb*' nicht möglich: Datei oder Verzeichnis nicht gefunden
+ls: Zugriff auf '*.sx' nicht möglich: Datei oder Verzeichnis nicht gefunden
+-rw-rw-r-- 1 d4sd1ng d4sd1ng 76  1. Dez 22:45 verified_board_data.txt

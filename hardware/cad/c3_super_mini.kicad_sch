@@ -1,4 +1,4 @@
-(kicad_sch (version 20221018) (generator "grow_controller")
+(kicad_sch (version 20231120) (generator "grow_controller")
   (paper "A4")
   (title_block (title "Grow Controller C3") (rev "v0.3") (company "Tino" (date "2026-12-01")))
   (lib_symbols
@@ -58,24 +58,80 @@
       (pin "27" "OE" "input")
       (pin "28" "VSS" "power_in")
     )
-    ;; N-channel MOSFET (logic-level, e.g. AO3400)
-    (symbol "N_MOSFET"
+    ;; Through-hole N-channel MOSFET (logic-level, e.g. BUKD251-100A or IRLZ44N in TO-220)
+    (symbol "TH_MOSFET"
       (property "Reference" "Q")
-      (property "Value" "AO3400")
-      (property "Footprint" "Package_SOT_SMD:SOT-23-5_LineAR_1.25mm_P0.65mm")
+      (property "Value" "IRLZ44N")
+      (property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical_TabDown")
       (pin "1" "G" "gate")
       (pin "2" "D" "drain")
       (pin "3" "S" "source")
     )
-    ;; Flyback diode (across inductive load)
-    (symbol "D_Flyback"
+    ;; Through-hole flyback diode (1N4007 - common rectifier)
+    (symbol "TH_Diode"
       (property "Reference" "D")
-      (property "Value" "1N5819")
-      (property "Footprint" "Diode_SMD:D_SOD-123_DOA-401Metric")
+      (property "Value" "1N4007")
+      (property "Footprint" "Diode_TH:DO-41_Axial_4.5x20mm_P2.5mm")
       (pin "1" "A" "anode")
       (pin "2" "K" "cathode")
     )
-    ;; 2-pin screw terminal (MKDS 2.5/2)
+    ;; Through-hole capacitor 10uF axial
+    (symbol "C_10uF_Axial"
+      (property "Reference" "C")
+      (property "Value" "10uF")
+      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_5x11mm_P2.5mm_7.5mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; Through-hole capacitor 100nF axial
+    (symbol "C_100nF_Axial"
+      (property "Reference" "C")
+      (property "Value" "100nF")
+      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_3x7mm_P2.5mm_5mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; Through-hole capacitor 470uF axial (bulk for 12V rail)
+    (symbol "C_470uF_Axial"
+      (property "Reference" "C")
+      (property "Value" "470uF")
+      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_10x20mm_P5mm_10mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; Through-hole resistor 4k7
+    (symbol "R_4k7_TH"
+      (property "Reference" "R")
+      (property "Value" "4k7")
+      (property "Footprint" "Resistor_TH:R_Axial_DIN0727_20_10mm_P2.5mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; Through-hole resistor 10k
+    (symbol "R_10k_TH"
+      (property "Reference" "R")
+      (property "Value" "10k")
+      (property "Footprint" "Resistor_TH:R_Axial_DIN0727_20_10mm_P2.5mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; Polyfuse through-hole
+    (symbol "Polyfuse_TH"
+      (property "Reference" "F")
+      (property "Value" "500mA")
+      (property "Footprint" "Fuse_TH:Fuse_Axial_6.3x30mm_P5.08mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
+    )
+    ;; TVS Diode (through-hole)
+    (symbol "TVS_TH"
+      (property "Reference" "D")
+      (property "Value" "SMAJ5.0A")
+      (property "Footprint" "Diode_TH:SMA_Axial_3.5x10mm_P2.5mm")
+      (pin "1" "A" "passive")
+      (pin "2" "K" "passive")
+    )
+    ;; 2-pin screw terminal (MKDS 2.5/2) - already on PCB
     (symbol "MKDS_2.5_2"
       (property "Reference" "J")
       (property "Value" "MKDS_2.5_2-5.08")
@@ -83,7 +139,7 @@
       (pin "1" "1" "passive")
       (pin "2" "2" "passive")
     )
-    ;; 3-pin screw terminal (MKDS 2.5/3)
+    ;; 3-pin screw terminal (MKDS 2.5/3) - already on PCB
     (symbol "MKDS_2.5_3"
       (property "Reference" "J")
       (property "Value" "MKDS_2.5_3-5.08")
@@ -92,71 +148,61 @@
       (pin "2" "2" "passive")
       (pin "3" "3" "passive")
     )
-    ;; Capacitor 100nF
-    (symbol "C_100nF"
-      (property "Reference" "C")
-      (property "Value" "100nF")
-      (property "Footprint" "Capacitor_SMD:C_0603_1608Metric")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
+    ;; 2-pin power input (MKDS 2.5/2)
+    (symbol "MKDS_2.5_2_PWR"
+      (property "Reference" "J")
+      (property "Value" "MKDS_2.5_2-5.08")
+      (property "Footprint" "Grow_C3:MKDS_2.5_2-5.08")
+      (pin "1" "VIN" "power_in")
+      (pin "2" "GND" "power_in")
     )
-    ;; Capacitor 10uF
-    (symbol "C_10uF"
-      (property "Reference" "C")
-      (property "Value" "10uF")
-      (property "Footprint" "Capacitor_SMD:C_0805_2012Metric")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
+    ;; LM2596S-5.0 step-down regulator (through-hole TO-220-5)
+    (symbol "LM2596S_5V"
+      (property "Reference" "U3")
+      (property "Value" "LM2596S-5.0")
+      (property "Footprint" "Package_TO_SOT_THT:TO-220-5_Vertical_TabDown")
+      (pin "1" "VIN" "power_in")
+      (pin "2" "GND" "power_in")
+      (pin "3" "VOUT" "power_out")
+      (pin "4" "FEEDBACK" "input")
+      (pin "5" "ON/OFF" "input")
     )
-    ;; Resistor 4k7
-    (symbol "R_4k7"
-      (property "Reference" "R")
-      (property "Value" "4k7")
-      (property "Footprint" "Resistor_SMD:R_0603_1608Metric")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Resistor 10k
-    (symbol "R_10k"
-      (property "Reference" "R")
-      (property "Value" "10k")
-      (property "Footprint" "Resistor_SMD:R_0603_1608Metric")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Polyfuse
-    (symbol "Polyfuse"
-      (property "Reference" "F")
-      (property "Value" "500mA")
-      (property "Footprint" "Fuse:Fuse_1206_3216Metric")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; TVS Diode
-    (symbol "TVS"
+    ;; Schottky diode for LM2596 (1N5822 - 3A, 40V)
+    (symbol "Schottky_Diode"
       (property "Reference" "D")
-      (property "Value" "SMAJ5.0A")
-      (property "Footprint" "Diode_SMD:D_SMA")
-      (pin "1" "A" "passive")
-      (pin "2" "K" "passive")
+      (property "Value" "1N5822")
+      (property "Footprint" "Diode_TH:DO-201AD_Axial_5.3x25mm_P5mm")
+      (pin "1" "A" "anode")
+      (pin "2" "K" "cathode")
+    )
+    ;; Inductor for LM2596 (100uH through-hole)
+    (symbol "Inductor_100uH"
+      (property "Reference" "L")
+      (property "Value" "100uH")
+      (property "Footprint" "Inductor_TH:Inductor_Axial_8x15mm_P5mm")
+      (pin "1" "1" "passive")
+      (pin "2" "2" "passive")
     )
   )
   (sheet_instances (path "/" (page "1")))
   (wires
-    ;; Power input: J1 (PWR-12V) -> F1 -> TVS1 -> C1/C2 -> U3(VIN)
+    ;; 12V Power input: J1 (PWR-12V) -> F1 -> TVS1 -> C_bulk -> L1 -> U3 (LM2596)
     (path "/" (pts (xy 50 50) (xy 100 50)))
     (path "/" (pts (xy 100 50) (xy 100 80)))
     (path "/" (pts (xy 100 80) (xy 150 80)))
     (path "/" (pts (xy 150 80) (xy 150 110)))
     (path "/" (pts (xy 150 110) (xy 200 110)))
-    ;; 5V rail
+    ;; 5V rail from LM2596
     (path "/" (pts (xy 200 110) (xy 250 110)))
     (path "/" (pts (xy 250 110) (xy 250 140)))
     (path "/" (pts (xy 250 140) (xy 300 140)))
-    ;; 3.3V rail from U3
+    ;; 3.3V rail from ESP32 onboard regulator
     (path "/" (pts (xy 200 80) (xy 250 80)))
     (path "/" (pts (xy 250 80) (xy 250 110)))
     (path "/" (pts (xy 250 110) (xy 300 110)))
+    ;; 12V rail distribution to motor connectors (direct from input)
+    (path "/" (pts (xy 150 50) (xy 500 50)))
+    (path "/" (pts (xy 500 50) (xy 500 100)))
     ;; I2C: U1 GPIO8/GPIO9 -> R1/R2 -> U2 SDA/SCL
     (path "/" (pts (xy 50 150) (xy 100 150)))
     (path "/" (pts (xy 100 150) (xy 100 200)))
@@ -164,21 +210,15 @@
     (path "/" (pts (xy 150 200) (xy 150 250)))
     (path "/" (pts (xy 150 250) (xy 200 250)))
     (path "/" (pts (xy 200 250) (xy 200 300)))
-    ;; PCA9685 OUT0-OUT4 -> SSR connectors J2-J6
+    ;; PCA9685 OUT0-OUT8 -> Motor/Fan drivers
     (path "/" (pts (xy 300 250) (xy 350 250)))
     (path "/" (pts (xy 350 250) (xy 350 200)))
     (path "/" (pts (xy 350 200) (xy 400 200)))
     (path "/" (pts (xy 400 200) (xy 400 150)))
     (path "/" (pts (xy 400 150) (xy 450 150)))
-    ;; PCA9685 OUT6 -> FAN-CONTROL J7
-    (path "/" (pts (xy 300 300) (xy 350 300)))
-    (path "/" (pts (xy 350 300) (xy 350 350)))
-    (path "/" (pts (xy 350 350) (xy 400 350)))
-    (path "/" (pts (xy 400 350) (xy 400 400)))
-    (path "/" (pts (xy 400 400) (xy 450 400)))
-    ;; Motor driver channels: each has MOSFET + flyback diode + gate R
-    ;; Motor 01-06: from GND through MOSFET drain, source to connector pin 1
-    ;; Connector pin 2 goes to +12V or pump power
+    ;; Motor driver channels: each has TH MOSFET + flyback diode + gate R
+    ;; Motor 01-06: Low-side switching, source to GND, drain to connector pin 1
+    ;; Connector pin 2 goes to +12V (pump power)
     ;; Channel 01 (OUT0 -> Q1 -> D1 -> J8)
     (path "/" (pts (xy 350 150) (xy 350 180)))
     (path "/" (pts (xy 350 180) (xy 350 210)))
@@ -209,7 +249,19 @@
     (path "/" (pts (xy 350 290) (xy 380 290)))
     (path "/" (pts (xy 380 290) (xy 380 320)))
     (path "/" (pts (xy 380 320) (xy 410 320)))
-    ;; FAN-CONTROL J7 (3-pin: GND, 12V, CTRL)
+    ;; Channel 06 (OUT8 -> Q6 -> D6 -> J13) for MOTOR-06
+    (path "/" (pts (xy 350 250) (xy 350 280)))
+    (path "/" (pts (xy 350 280) (xy 380 280)))
+    (path "/" (pts (xy 380 280) (xy 380 310)))
+    (path "/" (pts (xy 380 310) (xy 410 310)))
+    (path "/" (pts (xy 410 310) (xy 450 310)))
+    ;; Fan control: PCA9685 OUT6 -> Q7 -> J7
+    (path "/" (pts (xy 350 300) (xy 350 330)))
+    (path "/" (pts (xy 350 330) (xy 380 330)))
+    (path "/" (pts (xy 380 330) (xy 380 360)))
+    (path "/" (pts (xy 380 360) (xy 410 360)))
+    (path "/" (pts (xy 410 360) (xy 450 360)))
+    ;; FAN-CONTROL J7 (3-pin: GND pin 1, 12V pin 2, CTRL pin 3)
     (path "/" (pts (xy 450 400) (xy 450 350)))
     (path "/" (pts (xy 450 350) (xy 500 350)))
     (path "/" (pts (xy 500 350) (xy 500 300)))
@@ -230,9 +282,19 @@
     (path "/" (pts (xy 550 180) (xy 600 180)))
     (path "/" (pts (xy 600 180) (xy 600 130)))
     (path "/" (pts (xy 600 130) (xy 650 130)))
+    ;; 12V to motor connectors (pin 2)
+    (path "/" (pts (xy 500 100) (xy 550 100)))
+    (path "/" (pts (xy 500 120) (xy 550 120)))
+    (path "/" (pts (xy 500 140) (xy 550 140)))
+    (path "/" (pts (xy 500 160) (xy 550 160)))
+    (path "/" (pts (xy 500 180) (xy 550 180)))
+    (path "/" (pts (xy 500 200) (xy 550 200)))
     ;; I2C pullups
     (path "/" (pts (xy 100 200) (xy 100 250)))
     (path "/" (pts (xy 150 250) (xy 150 300)))
+    ;; LM2596 feedback and enable
+    (path "/" (pts (xy 200 110) (xy 200 140)))
+    (path "/" (pts (xy 200 140) (xy 150 140)))
   )
   ;; Sheet components
   (symbol_instances
@@ -251,14 +313,24 @@
         (fields_autoplaced yes))
     )
     (path "/"
-      (symbol "AMS1117-3.3"
-        (at 200 80)
+      (symbol "LM2596S_5V"
+        (at 200 110)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes))
     )
+    ;; Power input section
     (path "/"
-      (symbol "Polyfuse"
+      (symbol "MKDS_2.5_2_PWR"
+        (at 50 50)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "J1")
+        (property "Value" "PWR-12V"))
+    )
+    (path "/"
+      (symbol "Polyfuse_TH"
         (at 100 50)
         (unit 1)
         (dnp no)
@@ -267,7 +339,7 @@
         (property "Value" "500mA"))
     )
     (path "/"
-      (symbol "TVS"
+      (symbol "TVS_TH"
         (at 150 80)
         (unit 1)
         (dnp no)
@@ -275,241 +347,355 @@
         (property "Reference" "D1")
         (property "Value" "SMAJ5.0A"))
     )
-    ;; Decoupling caps on 5V rail
     (path "/"
-      (symbol "C_10uF"
-        (at 250 110)
+      (symbol "C_470uF_Axial"
+        (at 150 50)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "C1")
-        (property "Value" "10uF"))
+        (property "Value" "470uF"))
     )
     (path "/"
-      (symbol "C_100nF"
-        (at 250 130)
+      (symbol "Inductor_100uH"
+        (at 200 50)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "C2")
-        (property "Value" "100nF"))
-    )
-    ;; Decoupling caps on 3.3V rail
-    (path "/"
-      (symbol "C_10uF"
-        (at 250 80)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C3")
-        (property "Value" "10uF"))
+        (property "Reference" "L1")
+        (property "Value" "100uH"))
     )
     (path "/"
-      (symbol "C_100nF"
-        (at 250 100)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C4")
-        (property "Value" "100nF"))
-    )
-    ;; I2C pullups R1, R2
-    (path "/"
-      (symbol "R_4k7"
-        (at 150 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R1")
-        (property "Value" "4k7"))
-    )
-    (path "/"
-      (symbol "R_4k7"
-        (at 150 220)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R2")
-        (property "Value" "4k7"))
-    )
-    ;; PCA9685 OE pull-down R3
-    (path "/"
-      (symbol "R_10k"
-        (at 300 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R3")
-        (property "Value" "10k"))
-    )
-    ;; PCA9685 V+ decoupling
-    (path "/"
-      (symbol "C_10uF"
-        (at 300 350)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C5")
-        (property "Value" "10uF"))
-    )
-    (path "/"
-      (symbol "C_100nF"
-        (at 300 370)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C6")
-        (property "Value" "100nF"))
-    )
-    ;; Motor driver channel 01: Q1 (OUT0 -> Gate) + D1 (flyback)
-    (path "/"
-      (symbol "N_MOSFET"
-        (at 400 150)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q1")
-        (property "Value" "AO3400"))
-    )
-    (path "/"
-      (symbol "D_Flyback"
-        (at 400 180)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D1")
-        (property "Value" "1N5819"))
-    )
-    (path "/"
-      (symbol "R_4k7"
-        (at 450 150)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R1")
-        (property "Value" "4k7"))
-    )
-    (path "/"
-      (symbol "R_4k7"
-        (at 450 180)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R2")
-        (property "Value" "4k7"))
-    )
-    (path "/"
-      (symbol "C_100nF"
-        (at 400 150)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C7")
-        (property "Value" "100nF"))
-    )
-    ;; Motor driver channel 02: Q2 (OUT1 -> Gate) + D2 (flyback)
-    (path "/"
-      (symbol "N_MOSFET"
-        (at 400 170)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q2")
-        (property "Value" "AO3400"))
-    )
-    (path "/"
-      (symbol "D_Flyback"
-        (at 400 200)
+      (symbol "Schottky_Diode"
+        (at 200 140)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "D2")
-        (property "Value" "1N5819"))
+        (property "Value" "1N5822"))
     )
-    ;; Motor driver channel 03: Q3 (OUT2 -> Gate) + D3 (flyback)
     (path "/"
-      (symbol "N_MOSFET"
-        (at 400 190)
+      (symbol "C_470uF_Axial"
+        (at 250 110)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "Q3")
-        (property "Value" "AO3400"))
+        (property "Reference" "C2")
+        (property "Value" "470uF"))
     )
     (path "/"
-      (symbol "D_Flyback"
-        (at 400 220)
+      (symbol "C_100nF_Axial"
+        (at 250 130)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C3")
+        (property "Value" "100nF"))
+    )
+    ;; 3.3V decoupling on ESP32
+    (path "/"
+      (symbol "C_10uF_Axial"
+        (at 250 80)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C4"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 250 100)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C5"))
+    )
+    ;; I2C pullups R1, R2
+    (path "/"
+      (symbol "R_4k7_TH"
+        (at 150 200)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R1"))
+    )
+    (path "/"
+      (symbol "R_4k7_TH"
+        (at 150 220)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R2"))
+    )
+    ;; PCA9685 OE pull-down R3
+    (path "/"
+      (symbol "R_10k_TH"
+        (at 300 200)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R3"))
+    )
+    ;; PCA9685 V+ decoupling
+    (path "/"
+      (symbol "C_10uF_Axial"
+        (at 320 350)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C6"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 320 370)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C7"))
+    )
+    ;; Motor driver channel 01: Q1 (OUT0 -> Gate) + D3 (flyback)
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 150)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q1")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 180)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "D3")
-        (property "Value" "1N5819"))
+        (property "Value" "1N4007"))
     )
-    ;; Motor driver channel 04: Q4 (OUT3 -> Gate) + D4 (flyback)
     (path "/"
-      (symbol "N_MOSFET"
-        (at 400 210)
+      (symbol "R_4k7_TH"
+        (at 420 150)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "Q4")
-        (property "Value" "AO3400"))
+        (property "Reference" "R4"))
     )
     (path "/"
-      (symbol "D_Flyback"
-        (at 400 240)
+      (symbol "C_100nF_Axial"
+        (at 420 170)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C8"))
+    )
+    ;; Motor driver channel 02: Q2 (OUT1 -> Gate) + D4 (flyback)
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 170)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q2")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 200)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "D4")
-        (property "Value" "1N5819"))
+        (property "Value" "1N4007"))
     )
-    ;; Motor driver channel 05: Q5 (OUT4 -> Gate) + D5 (flyback)
     (path "/"
-      (symbol "N_MOSFET"
-        (at 400 230)
+      (symbol "R_4k7_TH"
+        (at 420 170)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "Q5")
-        (property "Value" "AO3400"))
+        (property "Reference" "R5"))
     )
     (path "/"
-      (symbol "D_Flyback"
-        (at 400 260)
+      (symbol "C_100nF_Axial"
+        (at 420 190)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C9"))
+    )
+    ;; Motor driver channel 03: Q3 (OUT2 -> Gate) + D5 (flyback)
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 190)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q3")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 220)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "D5")
-        (property "Value" "1N5819"))
+        (property "Value" "1N4007"))
     )
-    ;; Fan control: PCA9685 OUT6 -> Q6 gate -> J7
     (path "/"
-      (symbol "N_MOSFET"
-        (at 400 350)
+      (symbol "R_4k7_TH"
+        (at 420 190)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R6"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 420 210)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C10"))
+    )
+    ;; Motor driver channel 04: Q4 (OUT3 -> Gate) + D6 (flyback)
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 210)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q4")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 240)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "D6")
+        (property "Value" "1N4007"))
+    )
+    (path "/"
+      (symbol "R_4k7_TH"
+        (at 420 210)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R7"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 420 230)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C11"))
+    )
+    ;; Motor driver channel 05: Q5 (OUT4 -> Gate) + D7 (flyback)
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 230)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q5")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 260)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "D7")
+        (property "Value" "1N4007"))
+    )
+    (path "/"
+      (symbol "R_4k7_TH"
+        (at 420 230)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R8"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 420 250)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C12"))
+    )
+    ;; Motor driver channel 06: Q6 (OUT8 -> Gate) + D8 (flyback) for MOTOR-06
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 250)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
         (property "Reference" "Q6")
-        (property "Value" "AO3400"))
+        (property "Value" "IRLZ44N"))
     )
     (path "/"
-      (symbol "R_4k7"
-        (at 450 350)
+      (symbol "TH_Diode"
+        (at 380 280)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "R4")
-        (property "Value" "4k7"))
+        (property "Reference" "D8")
+        (property "Value" "1N4007"))
     )
     (path "/"
-      (symbol "C_100nF"
-        (at 420 350)
+      (symbol "R_4k7_TH"
+        (at 420 250)
         (unit 1)
         (dnp no)
         (fields_autoplaced yes)
-        (property "Reference" "C8")
-        (property "Value" "100nF"))
+        (property "Reference" "R9"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 420 270)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C13"))
+    )
+    ;; Fan control: PCA9685 OUT6 -> Q7 -> J7
+    (path "/"
+      (symbol "TH_MOSFET"
+        (at 380 310)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "Q7")
+        (property "Value" "IRLZ44N"))
+    )
+    (path "/"
+      (symbol "TH_Diode"
+        (at 380 340)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "D9")
+        (property "Value" "1N4007"))
+    )
+    (path "/"
+      (symbol "R_4k7_TH"
+        (at 420 310)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "R10"))
+    )
+    (path "/"
+      (symbol "C_100nF_Axial"
+        (at 420 330)
+        (unit 1)
+        (dnp no)
+        (fields_autoplaced yes)
+        (property "Reference" "C14"))
     )
     ;; Motor connector J8 (MOTOR-01)
     (path "/"
@@ -561,7 +747,7 @@
         (property "Reference" "J12")
         (property "Value" "MOTOR-05"))
     )
-    ;; Motor connector J13 (MOTOR-06)
+    ;; Motor connector J13 (MOTOR-06) - 6th pump channel
     (path "/"
       (symbol "MKDS_2.5_2"
         (at 550 200)

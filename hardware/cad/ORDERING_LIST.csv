@@ -1,0 +1,19 @@
+Reference(s),Qty,Value,Description,Manufacturer PN,Supplier PN (Mouser/Digikey/LCSC),Notes
+U1,1,ESP32-C3-Super-Mini,ESP32-C3 Super Mini dev board (16-pin socket),ESP32-C3-Super-Mini,N/A - Espressif/AliExpress,Socket footprint - order with board
+U2,1,PCA9685,16-channel 12-bit PWM driver (SOIC-28),PCA9685PW,Mouser: 595-PCA9685PW | LCSC: C17913,⚠ SMD - consider breakout board
+U3,1,LM2596S-5.0,3A step-down regulator 5V (TO-220-5),LM2596S-5.0/NOPB,Mouser: 926-LM2596S-5.0/NOPB | LCSC: C114452,TO-220-5 vertical
+"Q, Q1-Q7",8,IRLZ44N,N-channel MOSFET 55V 47A (TO-220),IRLZ44NPBF,Mouser: 78-IRLZ44NPBF | LCSC: C2884629,Logic level gate
+"D, D3-D9",8,1N4007,Rectifier diode 1000V 1A (DO-41),1N4007,Mouser: 512-1N4007 | LCSC: C158344,Flyback diodes
+D1,1,SMAJ5.0A,TVS diode 5V 400W (SMA),SMAJ5.0A,Mouser: 78-SMAJ5.0A | LCSC: C2876798,12V input protection
+D2,1,1N5822,Schottky diode 40V 3A (DO-201AD),1N5822,Mouser: 512-1N5822 | LCSC: C2876798,LM2596 freewheeling
+"C1, C2",2,470uF 25V,Electrolytic capacitor axial 470uF 25V,EEU-FC1E471,Mouser: 667-EEU-FC1E471 | LCSC: C175700,"Axial, 10x20mm"
+"C3, C5, C7-C14",10,100nF 50V,Ceramic/film capacitor axial 100nF 50V,MKS2_100nF,Mouser: 710-MKS2100nF | LCSC: C175699,"Axial, 5mm pitch"
+"C4, C6",2,10uF 25V,Electrolytic capacitor axial 10uF 25V,EEU-FC1E100,Mouser: 667-EEU-FC1E100 | LCSC: C175699,"Axial, 5x11mm"
+"L, L1",2,100uH,Axial inductor 100uH,RLB0912-101KL,Mouser: 710-RLB0912-101KL | LCSC: C2876798,"Axial, 8x15mm"
+"R, R1, R2, R4-R10",10,4.7k,Resistor axial 4.7kΩ 1/4W 5%,CFR-25JB-4K7,Mouser: 279-CFR-25JB-4K7 | LCSC: C175699,"Axial, DIN0727"
+R3,1,10k,Resistor axial 10kΩ 1/4W 5%,CFR-25JB-10K,Mouser: 279-CFR-25JB-10K | LCSC: C175699,"Axial, DIN0727"
+"F, F1",2,500mA,Polyfuse 500mA axial,MF-R050,Mouser: 652-MF-R050 | LCSC: C2876798,"Axial, 6.3x30mm"
+J1,1,MKDS 2.5/2,2-position terminal block 5.08mm,MKDS 2.5/2-5.08,Mouser: 534-1757015 | LCSC: C2876798,12V power input
+J7,1,MKDS 2.5/3,3-position terminal block 5.08mm,MKDS 2.5/3-5.08,Mouser: 534-1757016 | LCSC: C2876798,Fan control
+J8-J13,6,MKDS 2.5/2,2-position terminal block 5.08mm,MKDS 2.5/2-5.08,Mouser: 534-1757015 | LCSC: C2876798,Motor outputs
+U1 socket,1,Socket 2x8,16-pin socket 2.54mm for ESP32-C3,PREC008DAAN-RC,Mouser: 571-PREC008DAAN-RC | LCSC: C2876798,For ESP32-C3 Super Mini

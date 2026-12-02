@@ -1,5 +1,5 @@
-(kicad_pcb (version 20221018) (generator "grow_controller")
-  (uuid "c3-super-mini-pcb-uuid")
+(kicad_pcb (version 20241229) (generator "grow_controller_recreation")
+  (uuid "c3-super-mini-recreated-uuid")
   (paper "A4")
   (layers
     (0 "F.Cu" signal)
@@ -47,10 +47,10 @@
   (net 18 "DOSE_6")
   (net 19 "FAN_CTRL")
   (net_class_assign
-    (net_class "Default" (added_nets "SSR_LIGHT" "SSR_EXHAUST" "SSR_CIRCULATION" "SSR_HEATER" "SSR_WATER_PUMP" "DOSE_1" "DOSE_2" "DOSE_3" "DOSE_4" "DOSE_5" "DOSE_6" "FAN_CTRL" "PCA_OE"))
+    (net_class "Default" (added_nets "SSR_LIGHT", "SSR_EXHAUST", "SSR_CIRCULATION", "SSR_HEATER", "SSR_WATER_PUMP", "DOSE_1", "DOSE_2", "DOSE_3", "DOSE_4", "DOSE_5", "DOSE_6", "FAN_CTRL", "PCA_OE"))
     (net_class "Power_12V" (added_nets "12V_PUMPS"))
-    (net_class "Power_5V" (added_nets "5V_USB" "3V3"))
-    (net_class "I2C" (added_nets "I2C_SDA" "I2C_SCL"))
+    (net_class "Power_5V" (added_nets "5V_USB", "3V3"))
+    (net_class "I2C" (added_nets "I2C_SDA", "I2C_SCL"))
   )
   (general
     (thickness 1.6)
@@ -78,7 +78,7 @@
     (gr_text "v0.2" (at 5 92) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
     (gr_text "NOT FOR FAB" (at 5 90) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   )
-  (footprint "Grow_C3:ESP32_C3_Super_Mini_Socket" (layer "F.Cu") (at 15 40) (attr smd)
+  (footprint "Grow_C3:ESP32_C3_Super_Mini_Socket" (layer "F.Cu") (at 15 40) (attr through_hole)
     (fp_text reference "U1" (at 0 12.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15)) (justify "center")))
     (fp_text value "ESP32-C3-Super-Mini" (at 0 -12.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15)) (justify "center")))
   )
@@ -142,3 +142,4 @@
     (fp_text value "MOTOR-06" (at 5.08 3.1) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.13)) (justify "left")))
   )
 )
+  ;; Additional footprints would be added here in full recreation

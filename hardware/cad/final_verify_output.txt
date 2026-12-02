@@ -1,0 +1,1 @@
+find: ‘k3_super_mini.kicad*.sch’: Datei oder Verzeichnis nicht gefunden

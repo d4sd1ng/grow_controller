@@ -1,0 +1,4 @@
+  File "<stdin>", line 30
+    PYEOF && echo "Script complete, checking pcbinfo.txt" < END PYEOF > /dev/null || true
+           ^
+SyntaxError: invalid syntax

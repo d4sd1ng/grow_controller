@@ -1,0 +1,8 @@
+/*
+ * C3 Super Mini PCB - Recreated for KiCad 9.0+ compatibility (THT-only per PRODUCTION_DOCS.md)
+ */
+
+(kicad_pcb 
+    (version 20241831) 
+    (generator "growth_controller_recreation") 
+  

@@ -6,16 +6,19 @@ Konstruktions-/Prüfliste, **kein** Schaltplan, kein PCB-Layout, keine Gerberdat
 ## 1. Verbindliche Systemarchitektur aus dem Projekt
 
 - Sensor-ESP32 als austauschbares Steckmodul, 5-V-Einspeisung über USB-C.
-- C3: ESP32-C3 Super Mini als austauschbares Steckmodul, eigene
-  5-V-Einspeisung **ausschließlich über USB-C**.
+- C3: ESP32-C3 Super Mini als austauschbares Steckmodul.
+  **12-V-Haupteinspeisung (PWR-12V) mit LM2596S-5.0 Schaltregler auf 5 V.**
+  USB-C am C3 **nur Servicezugang**, keine parallele 5-V-Einspeisung.
 - ADS1115 als steckbares Modul auf Sensorträger; 3,3 V, I2C GPIO21/22;
   pH auf A0, EC/TDS auf A1.
 - BH1750: separat GPIO13/14; MLX90640: GPIO21/22, vorgesehen,
   in Firmware noch deaktiviert.
 - DHT22 ×3, DS18B20 ×1, A02YYUW ×1, pH ×1, EC/TDS ×1,
   RGB-Status-LED ×1, Gehäusetaster ×2.
-- C3: PCA9685, sechs mechanisch reservierte 12-V-Pumpenplätze,
-  ein gemeinsamer Steueranschluss für zwei Lüfter, fünf SSR-Steueranschlüsse;
+- C3: PCA9685, **sechs Pumpenausgänge mit MOSFET-Treiber (IRLZ44N, low-side)**,
+  1N4007 Freilaufdiode, 4,7 kΩ Gate-Widerstand, 100 nF Entkopplung pro Kanal.
+  Ein gemeinsamer Steueranschluss für zwei Lüfter (MOSFET Q7 + 1N4007),
+  fünf SSR-Steueranschlüsse;
   Prima Klima PK125-2 Abluft über SSR EIN/AUS, Stufe manuell.
 - Pumpenangaben: 12 V und 3 W je Stück -> rechnerisch 0,25 A Nennstrom
   je Pumpe. **Anlauf-/Blockierstrom unbekannt**.
@@ -58,7 +61,7 @@ Quelle: https://www.ti.com/lit/ds/symlink/ads1115.pdf
 | Anschlussart | Anzahl | Funktionen |
 | --- | ---: | --- |
 | 2-polige abziehbare Klemme | 12 | 12-V-Einspeisung ×1, SSR ×5, Motorplätze ×6 |
-| 3-polige abziehbare Klemme | 1 | gemeinsame Lüftertreiber-Schnittstelle, Pins offen |
+| 3-polige abziehbare Klemme | 1 | gemeinsame Lüftertreiber-Schnittstelle (MOSFET Q7 + 1N4007), Pins offen |
 | Steckbare Modulaufnahme | 1 | ESP32-C3 Super Mini |
 | USB-C | über C3 | einzige 5-V-C3-Einspeisung |
 
@@ -86,6 +89,23 @@ Bereits in Projektplanung festgelegte Artikel:
 - 2-polig: Grow_C3:MKDS 2,5 2-5.08 Grundleiste **1757242**;
   Stecker `MKDS 2,5 2-5.08 Schraubstecker` **1757019**.
 - 3-polig: Grow_C3:MKDS 2,5 3-5.08 Grundleiste **1757255**;
+## 4.1 C3-Bauteileliste: durchkontaktierte Schaltung (THT, handlöten)
+
+Nur durchkontaktierte (THT) Bauteile, keine SMD-Teile. Alle Mosfet-, Diode- und Kondensatorpositionen sind als axial/durchkontaktiert ausgeführt, handlötbar ohne SMD-Ausrüstung.
+
+|| Referenz | Wert / Typ | Fußabdruck | Funktion |
+| --- | --- | --- | --- |
+| Q1-Q6 | IRLZ44N | Package_TO_SOT_THT:TO-220-3 | Low-side MOSFET pro Pumpkanal (MOTOR-01 … MOTOR-06) |
+| D3-D8 | 1N4007 | Diode_DO-41:Axial_4.5x20mm | Freilaufdiode pro Pumpkanal (1N4007, 1000 V, 1 A) |
+| R4-R9 | 4,7 kΩ | Resistor_TH:R_Axial_DIN0727_20_10mm | Gate-Widerstand pro Kanal (PCA9685 3,3 V → IRLZ44N Gate) |
+| C8-C13 | 100 nF | Capacitor_TH:Electrolytic_Axial_3x7mm | Entkopplung pro Kanal (100 nF, 50 V) |
+| C1-C2 | 470 µF | Capacitor_TH:Electrolytic_Axial_10x20mm | Eingangspuffer 12 V am Polyfuse-Eingang |
+| L1 | 100 µH | Inductor_TH:Inductor_Axial_8x15mm | LM2596S-5.0 Drossel |
+| D2 | 1N5822 | Diode_DO-201AD:Axial_5.3x25mm | LM2596S-5.0 Freilaufdiode (3 A, 40 V) |
+| C2 | 470 µF | Capacitor_TH:Electrolytic_Axial_10x20mm | LM2596S-5.0 Ausgangspuffer (5 V) |
+| C3 | 100 nF | Capacitor_TH:Electrolytic_Axial_3x7mm | LM2596S-5.0 Ausgangsentskopplung (5 V) |
+| F1 | 500 mA | Fuse_TH:Fuse_Axial_6.3x30mm | Polyfuse am 12-V-Eingang |
+| D1 | SMAJ5.0A | Diode_TH:SMA_Axial_3.5x10mm | TVS-Überspannungsschutz am 12-V-Eingang |
   Stecker `MKDS 2,5 3-5.08 Schraubstecker` **1757022**.
 - 4-polig: Grow_C3:MKDS 2,5 4-5.08 Grundleiste **1757268**;
   Stecker `MKDS 2,5 4-5.08 Schraubstecker` **1757035**.

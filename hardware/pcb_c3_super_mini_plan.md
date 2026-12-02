@@ -60,10 +60,14 @@ Offene Fertigungsangaben:
    (Padmitten, Raster, Lochdurchmesser, Toleranzen und USB-Zugänglichkeit).
 2. Verifizierte Versorgungspfade für 12 V, 5 V und 3,3 V,
    einschließlich regulatorischer Verluste, Rückspeisung und Masseführung.
+   LM2596S-5.0 Layout: thermische Pad-Führung, Drossel-Sättigungsstrom,
+   Eingang/Ausgangskondensator-ESR, Freilaufdiode-Rückspeisung.
 3. Mess- bzw. Datenblattangaben zu Anlauf-/Blockierströmen, Motorpolung
    und Schutzanforderungen der gekauften Pumpen.
-4. Konkrete geprüfte Motortreiber, Schutz- und Freigabeschaltungen;
-5. Gegenstück, Raster, Kontaktstrom und Zugentlastung aller Steckverbinder.
+4. IRLZ44N Gate-Schwellspannung bei 3,3 V PCA9685-Ausgangspegel;
+   Schaltverluste und thermische Auslegung ohne Kühlkörper bei 0,25 A/Pumpe.
+5. 1N4007 Sperrspannung (1000 V) und Schaltgeschwindigkeit ausreichend
+   für Pumpen-Induktivität.
 6. SSR-Eingangsstrom und dessen elektrische Verträglichkeit zur C3-Ausgangsstufe.
 7. Elektrische Anforderungen der zwei Lüftergruppen.
 8. Gehäuseinnenmaße, Montageabstände, Kabelführungen, Befestigungsbohrungen.
@@ -91,11 +95,21 @@ keine bestellfähige Stückliste.
 
 Die sechs Pumpen sind als getrennte 12-V-Lastgruppe spezifiziert; die
 ESP32-C3- und PCA9685-Logik gehört zu einer getrennten Niederspannungsgruppe.
-Für das ESP32-C3 Super Mini ist die 5-V-Einspeisung am vorgesehenen
-Versorgungseingang eine mögliche Architektur, **sofern die eingesetzte
-Board-Revision dies erlaubt**. Die 3,3 V am PCA9685 müssen unter allen
-Betriebszuständen stabil bleiben. Es wird **kein** direkter 12-V-Anschluss
-an einen C3- oder PCA9685-Pin vorgesehen.
+Die C3-Steuerplatine wird über einen **12-V-Haupteingang (PWR-12V)** versorgt.
+Ein **LM2596S-5.0** (TO-220-5, durchkontaktiert) wandelt 12 V auf **5 V** für das
+ESP32-C3 Super Mini und die PCA9685-Logikversorgung (3,3 V über Modulregler).
+Es wird **kein** direkter 12-V-Anschluss an einen C3- oder PCA9685-Pin vorgesehen.
+
+Schutzschaltung am 12-V-Eingang:
+- 500 mA Polyfuse (axial, durchkontaktiert)
+- SMAJ5.0A TVS-Diode (axial, durchkontaktiert) gegen Überspannung
+- 470 µF Elektrolytkondensator axial als Eingangspuffer
+
+Schaltregler LM2596S-5.0 (fest 5 V):
+- 100 µH Axial-Drossel
+- 1N5822 Schottky-Freilaufdiode (DO-201AD, axial, 3 A / 40 V)
+- 470 µF + 100 nF axial am Ausgang (5 V)
+- ON/OFF-Pin auf GND (immer aktiv)
 
 Die endgültige Stromversorgung erhält eigene Prüfpositionen für:
 - gemessenen Lastbedarf von C3, PCA9685, SSR-Eingängen und Lüfterelektronik;
@@ -112,11 +126,10 @@ Netzteilgröße, Sicherungsgröße oder Leiterbahnbreite behauptet.
 
 | Gruppe | Anzahl | Zweck | Stand |
 | --- | ---: | --- | --- |
-| PWR-12V | 1 | Einspeisung Pumpenversorgung | Konzept |
-| LOGIC-PWR | 1 | Versorgung C3/PCA9685 | Konzept |
-| MOTOR-01 … MOTOR-06 | 6 | getrennte Pumpenanschlüsse | nur Anschlussplätze |
+| PWR-12V | 1 | Einspeisung Pumpenversorgung + 5V-Regler | Konzept |
+| MOTOR-01 … MOTOR-06 | 6 | getrennte Pumpenanschlüsse | **MOSFET-Treiber (IRLZ44N) + 1N4007 Freilaufdiode + 100nF Entkopplung pro Kanal** |
 | SSR-01 … SSR-05 | 5 | vorhandene Kleinspannungs-Steuersignale | Eingangsanforderungen der SSR offen |
-| FAN-CONTROL | 1 | **GND, 12V, CTRL** — Ein digitales EIN/AUS-Steuersignal für gemeinsamen 12-V-Lüftertreiber (2 Lüfter) | Pin-Belegung festgelegt; Treiber-Schnittstelle offen |
+| FAN-CONTROL | 1 | **GND, 12V, CTRL** — Ein digitales EIN/AUS-Steuersignal für gemeinsamen 12-V-Lüftertreiber (2 Lüfter) | Pin-Belegung festgelegt; MOSFET-Treiber (IRLZ44N) + 1N4007 implementiert |
 | SERVICE | 1 | zugänglicher USB-C-/Servicebereich | mechanisch offen |
 
 Diese Gruppen sind eine **Schnittstellenliste**, keine Festlegung auf
@@ -141,13 +154,14 @@ externe Signale belastet werden.
 
 - **Servicekante:** ESP32-C3 Super Mini mit von außen erreichbarem USB-C,
   Antennenbereich ohne störende Leiterbahnen oder Abschirmung.
-- **Logikbereich:** PCA9685, Logikversorgung und Diagnosepunkte.
+- **Logikbereich:** PCA9685, Logikversorgung (LM2596S-5.0 Schaltregler + Schutzschaltung) und Diagnosepunkte.
 - **Anschlusskante 1:** fünf SSR-Steuerschnittstellen und eine
-  gemeinsame Lüftertreiber-Steuerschnittstelle.
-- **Anschlusskante 2:** sechs mechanisch reservierte Pumpenanschlüsse;
-  noch keine aktive Treiberschaltung.
-- **Versorgungskante:** separate Einspeisung und später festzulegende
-  Schutz-/Regelungskomponenten.
+  gemeinsame Lüftertreiber-Steuerschnittstelle (MOSFET Q7 + Freilaufdiode D9).
+- **Anschlusskante 2:** sechs Pumpenanschlüsse mit **aktiver Treiberschaltung**:
+  je Kanal 1× IRLZ44N (TO-220, low-side), 1× 1N4007 (DO-41, Freilaufdiode),
+  1× 4,7 kΩ Gate-Widerstand (axial), 1× 100 nF Entkopplung (axial).
+- **Versorgungskante:** 12-V-Einspeisung (PWR-12V) mit Polyfuse, TVS,
+  470 µF Eingangspuffer, LM2596S-5.0, 100 µH Drossel, 1N5822, 470 µF + 100 nF Ausgang.
 
 Die endgültige Platinengröße ergibt sich erst aus realen Bauteil-
 Footprints, Anschlussrastern und Gehäuseinnenmaßen. Eine gewählte
@@ -172,7 +186,8 @@ unabhängig gelöst werden. Die Firmware bleibt derzeit gesperrt.
   https://dl.artronshop.co.th/ESP32-C3%20SuperMini%20datasheet.pdf
 
 **Status:** Funktionsaufteilung und Anschlussgruppen dokumentiert;
-MOSFET-Schaltung, reale Bauteil-Footprints, Platinenmaße, DRC und
+MOSFET-Treiber (IRLZ44N, 1N4007, axial C/R), LM2596S-5.0 Schaltregler,
+reale Bauteil-Footprints, Platinenmaße, DRC und
 Fertigungsdateien weiterhin offen.
 
 
@@ -232,13 +247,14 @@ separat geprüft werden.
    Leitungsabgang aus **aktuellem** Hersteller-CAD-/Datenblatt.
 2. Schaltsignal- und Strombedarf der SSR-Eingänge.
 3. Typ und Schnittstelle der Lüfter.
-4. Physisches Netzteil-/Logikversorgungs-Konzept, einschließlich
-   separater LOGIC-PWR-Quelle. USB-C am C3 ist weiterhin
-   als Servicezugang vorgesehen.
-5. Passende Kabeleinführungen, Zugentlastung und mechanische
+4. LM2596S-5.0 thermische Auslegung: Kühlkörperbedarf bei max. Last,
+   Leiterbahnbreite für 12 V / 5 V Strompfade, Drossel-Sättigung.
+5. IRLZ44N Gate-Drive: PCA9685 OUT (3,3 V CMOS) → 4,7 kΩ → Gate;
+   V_GS(th) max 2 V, R_DS(on) bei V_GS = 3,3 V prüfen (Datenblatt: ~0,05 Ω @ 4 V).
+6. Passende Kabeleinführungen, Zugentlastung und mechanische
    Verwechslungsgefahr gleichartiger Stecker; eindeutige
    Beschriftungen, ggfs. codierte Alternativen.
-6. Eine separate mechanisch/elektrisch geprüfte Lösung
+7. Eine separate mechanisch/elektrisch geprüfte Lösung
    für die Motorpumpe, bevor diese betrieben wird.
 
 Quellen:

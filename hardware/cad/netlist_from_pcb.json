@@ -1,0 +1,126 @@
+{
+  "nets": [
+    {
+      "code": "0",
+      "name": ""
+    },
+    {
+      "code": "1",
+      "name": "GND"
+    },
+    {
+      "code": "2",
+      "name": "5V_USB"
+    },
+    {
+      "code": "3",
+      "name": "3V3"
+    },
+    {
+      "code": "4",
+      "name": "12V_PUMPS"
+    },
+    {
+      "code": "5",
+      "name": "I2C_SDA"
+    },
+    {
+      "code": "6",
+      "name": "I2C_SCL"
+    },
+    {
+      "code": "7",
+      "name": "PCA_OE"
+    },
+    {
+      "code": "8",
+      "name": "SSR_LIGHT"
+    },
+    {
+      "code": "9",
+      "name": "SSR_EXHAUST"
+    },
+    {
+      "code": "10",
+      "name": "SSR_CIRCULATION"
+    },
+    {
+      "code": "11",
+      "name": "SSR_HEATER"
+    },
+    {
+      "code": "12",
+      "name": "SSR_WATER_PUMP"
+    },
+    {
+      "code": "13",
+      "name": "DOSE_1"
+    },
+    {
+      "code": "14",
+      "name": "DOSE_2"
+    },
+    {
+      "code": "15",
+      "name": "DOSE_3"
+    },
+    {
+      "code": "16",
+      "name": "DOSE_4"
+    },
+    {
+      "code": "17",
+      "name": "DOSE_5"
+    },
+    {
+      "code": "18",
+      "name": "DOSE_6"
+    },
+    {
+      "code": "19",
+      "name": "FAN_CTRL"
+    }
+  ],
+  "net_classes": [
+    {
+      "name": "Default",
+      "nets": [
+        "SSR_LIGHT",
+        "SSR_EXHAUST",
+        "SSR_CIRCULATION",
+        "SSR_HEATER",
+        "SSR_WATER_PUMP",
+        "DOSE_1",
+        "DOSE_2",
+        "DOSE_3",
+        "DOSE_4",
+        "DOSE_5",
+        "DOSE_6",
+        "FAN_CTRL",
+        "PCA_OE"
+      ]
+    },
+    {
+      "name": "Power_12V",
+      "nets": [
+        "12V_PUMPS"
+      ]
+    },
+    {
+      "name": "Power_5V",
+      "nets": [
+        "5V_USB",
+        "3V3"
+      ]
+    },
+    {
+      "name": "I2C",
+      "nets": [
+        "I2C_SDA",
+        "I2C_SCL"
+      ]
+    }
+  ],
+  "source": "PCB file (c3_super_mini.kicad_pcb.backup)",
+  "note": "Pin-level connections require full PCB parsing. This is net definitions only."
+}
