@@ -2,17 +2,17 @@
 
 ## AP-000.1 – Grow-Controller-Bereinigung
 
-Status: blockiert
+Status: geprüft (AP-000.1); in Arbeit (AP-000.2)
 
 - [x] Lokalen Ausgangsstand auf Base erfassen.
 - [x] Lokalen Arbeitsstand und Git-Historien beider Repositorys sichern und verifizieren.
-- [ ] Vor Branchlöschungen Sicherungsumfang einschließlich benötigter GitHub-Artefakte abschließend prüfen.
+- [x] Vor Branchlöschungen Inhalte vollständig sichern, Wiederherstellung und Remote-Archivtags verifizieren.
 - [x] Veröffentlichte Grow-Controller-Stände und vier projektfremde Homepage-Branches vergleichen.
-- [ ] Heruntergeladene Fertigungsunterlagen lokalisieren und endgültige Revision belegen.
-- [ ] KiCad, Gerber/Bohrdaten, Stücklisten, Pinbelegungen, Archive, Prüfsummen, CI und Verweise abgleichen.
-- [ ] Ausschließlich fehlende relevante Dateien gezielt übertragen.
-- [ ] Bereinigung über Arbeitsbranches und Pull Requests vorbereiten und prüfen.
-- [ ] Nach Sicherung und Verifikation vier benannte Homepage-Branches entfernen.
+- [x] Downloads abgleichen und maßgeblichen lokalen Stand einschließlich vorhandener Fertigungsbefunde identifizieren und sichern.
+- [x] KiCad, Gerber/Bohrdaten, Stücklisten, Pinbelegungen, Archive, Prüfsummen, CI und Verweise abgleichen.
+- [x] Fehlendes historisches Sensor-CAM-Archiv gezielt sichern; keine ältere Revision als aktuellen Stand übernehmen.
+- [x] Bereinigung über Arbeitsbranches und Pull Requests prüfen; Homepage-PR #128 integriert.
+- [x] Vier benannte Hardware-Branches nach Sicherung/Verifikation entfernen; Inhalte als gleichnamige Archivtags erhalten.
 
 ## Ausgangsstand
 
@@ -54,3 +54,13 @@ CI blockiert: GitHub startet Job wegen einer Abrechnungsblockade des Kontos nich
 - [ ] Umfang klären: reine unveränderte Bestandssicherung/Bereinigung oder zusätzlich ausdrücklich beauftragte CAD-Fertigstellung.
 
 Keine CAD-Inhalte, Anschlüsse oder Layouts eigenständig ergänzt. Vier Homepage-Branches und fremder Workflow bleiben bis zur Klärung bestehen.
+
+## Abschluss AP-000.1 und Fortsetzung
+
+Repository-Bereinigung abgeschlossen: Homepage-PR #128, Merge 342b4513a9ae93f463e16465f939e53c0960cebc.
+Workflow aus main entfernt; Homepage-Dateibaum unverändert; kein Deployment für den Bereinigungsmerge.
+Archivtags und bisherige Fertigungsdownload-URLs nach Branchentfernung verifiziert.
+CAD-Fertigstellung bleibt außerhalb AP-000; dokumentierte Fertigungsbefunde unverändert.
+
+AP-000.2: in Arbeit. Historische Branchentscheidungen umsetzen; tools/detail_pages vollständig archivieren.
+AP-000.3: offen; erst nach AP-000.2 nativer Merge in den bereinigten Integrationsbranch.
