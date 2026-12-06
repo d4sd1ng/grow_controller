@@ -1,771 +1,676 @@
-(kicad_sch (version 20231120) (generator "grow_controller")
-  (paper "A4")
-  (title_block (title "Grow Controller C3") (rev "v0.3") (company "Tino" (date "2026-12-01")))
-  (lib_symbols
-    ;; ESP32-C3 Super Mini - 16 pin socket (2x8)
-    (symbol "ESP32_C3_Super_Mini"
-      (property "Reference" "U1")
-      (property "Value" "ESP32-C3-Super-Mini")
-      (property "Footprint" "Grow_C3:ESP32_C3_Super_Mini_Socket")
-      (pin "1" "GND" "power_in")
-      (pin "2" "3V3" "power_out")
-      (pin "3" "EN" "input")
-      (pin "4" "GPIO0" "bidirectional")
-      (pin "5" "GPIO1" "bidirectional")
-      (pin "6" "GPIO2" "bidirectional")
-      (pin "7" "GPIO3" "bidirectional")
-      (pin "8" "GPIO4" "bidirectional")
-      (pin "9" "GPIO5" "bidirectional")
-      (pin "10" "GPIO6" "bidirectional")
-      (pin "11" "GPIO7" "bidirectional")
-      (pin "12" "GPIO8" "bidirectional")
-      (pin "13" "GPIO9" "bidirectional")
-      (pin "14" "GPIO10" "bidirectional")
-      (pin "15" "5V" "power_in")
-      (pin "16" "GND" "power_in")
-    )
-    ;; PCA9685 - 16ch PWM driver
-    (symbol "PCA9685"
-      (property "Reference" "U2")
-      (property "Value" "PCA9685")
-      (property "Footprint" "Package_SO:SOIC-28_7.5x17.7mm_P1.27mm")
-      (pin "1" "SCL" "input")
-      (pin "2" "SDA" "bidirectional")
-      (pin "3" "OE" "input")
-      (pin "4" "V+" "power_in")
-      (pin "5" "VSS" "power_in")
-      (pin "6" "OUT0" "output")
-      (pin "7" "OUT1" "output")
-      (pin "8" "OUT2" "output")
-      (pin "9" "OUT3" "output")
-      (pin "10" "OUT4" "output")
-      (pin "11" "OUT5" "output")
-      (pin "12" "OUT6" "output")
-      (pin "13" "OUT7" "output")
-      (pin "14" "OUT8" "output")
-      (pin "15" "OUT9" "output")
-      (pin "16" "OUT10" "output")
-      (pin "17" "OUT11" "output")
-      (pin "18" "OUT12" "output")
-      (pin "19" "OUT13" "output")
-      (pin "20" "OUT14" "output")
-      (pin "21" "OUT15" "output")
-      (pin "22" "VSS" "power_in")
-      (pin "23" "V+" "power_in")
-      (pin "24" "PRE" "input")
-      (pin "25" "SDA" "bidirectional")
-      (pin "26" "SCL" "input")
-      (pin "27" "OE" "input")
-      (pin "28" "VSS" "power_in")
-    )
-    ;; Through-hole N-channel MOSFET (logic-level, e.g. BUKD251-100A or IRLZ44N in TO-220)
-    (symbol "TH_MOSFET"
-      (property "Reference" "Q")
-      (property "Value" "IRLZ44N")
-      (property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical_TabDown")
-      (pin "1" "G" "gate")
-      (pin "2" "D" "drain")
-      (pin "3" "S" "source")
-    )
-    ;; Through-hole flyback diode (1N4007 - common rectifier)
-    (symbol "TH_Diode"
-      (property "Reference" "D")
-      (property "Value" "1N4007")
-      (property "Footprint" "Diode_TH:DO-41_Axial_4.5x20mm_P2.5mm")
-      (pin "1" "A" "anode")
-      (pin "2" "K" "cathode")
-    )
-    ;; Through-hole capacitor 10uF axial
-    (symbol "C_10uF_Axial"
-      (property "Reference" "C")
-      (property "Value" "10uF")
-      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_5x11mm_P2.5mm_7.5mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Through-hole capacitor 100nF axial
-    (symbol "C_100nF_Axial"
-      (property "Reference" "C")
-      (property "Value" "100nF")
-      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_3x7mm_P2.5mm_5mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Through-hole capacitor 470uF axial (bulk for 12V rail)
-    (symbol "C_470uF_Axial"
-      (property "Reference" "C")
-      (property "Value" "470uF")
-      (property "Footprint" "Capacitor_TH:Electrolytic_Axial_10x20mm_P5mm_10mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Through-hole resistor 4k7
-    (symbol "R_4k7_TH"
-      (property "Reference" "R")
-      (property "Value" "4k7")
-      (property "Footprint" "Resistor_TH:R_Axial_DIN0727_20_10mm_P2.5mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Through-hole resistor 10k
-    (symbol "R_10k_TH"
-      (property "Reference" "R")
-      (property "Value" "10k")
-      (property "Footprint" "Resistor_TH:R_Axial_DIN0727_20_10mm_P2.5mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; Polyfuse through-hole
-    (symbol "Polyfuse_TH"
-      (property "Reference" "F")
-      (property "Value" "500mA")
-      (property "Footprint" "Fuse_TH:Fuse_Axial_6.3x30mm_P5.08mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; TVS Diode (through-hole)
-    (symbol "TVS_TH"
-      (property "Reference" "D")
-      (property "Value" "SMAJ5.0A")
-      (property "Footprint" "Diode_TH:SMA_Axial_3.5x10mm_P2.5mm")
-      (pin "1" "A" "passive")
-      (pin "2" "K" "passive")
-    )
-    ;; 2-pin screw terminal (MKDS 2.5/2) - already on PCB
-    (symbol "MKDS_2.5_2"
-      (property "Reference" "J")
-      (property "Value" "MKDS_2.5_2-5.08")
-      (property "Footprint" "Grow_C3:MKDS_2.5_2-5.08")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-    ;; 3-pin screw terminal (MKDS 2.5/3) - already on PCB
-    (symbol "MKDS_2.5_3"
-      (property "Reference" "J")
-      (property "Value" "MKDS_2.5_3-5.08")
-      (property "Footprint" "Grow_C3:MKDS_2.5_3-5.08")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-      (pin "3" "3" "passive")
-    )
-    ;; 2-pin power input (MKDS 2.5/2)
-    (symbol "MKDS_2.5_2_PWR"
-      (property "Reference" "J")
-      (property "Value" "MKDS_2.5_2-5.08")
-      (property "Footprint" "Grow_C3:MKDS_2.5_2-5.08")
-      (pin "1" "VIN" "power_in")
-      (pin "2" "GND" "power_in")
-    )
-    ;; LM2596S-5.0 step-down regulator (through-hole TO-220-5)
-    (symbol "LM2596S_5V"
-      (property "Reference" "U3")
-      (property "Value" "LM2596S-5.0")
-      (property "Footprint" "Package_TO_SOT_THT:TO-220-5_Vertical_TabDown")
-      (pin "1" "VIN" "power_in")
-      (pin "2" "GND" "power_in")
-      (pin "3" "VOUT" "power_out")
-      (pin "4" "FEEDBACK" "input")
-      (pin "5" "ON/OFF" "input")
-    )
-    ;; Schottky diode for LM2596 (1N5822 - 3A, 40V)
-    (symbol "Schottky_Diode"
-      (property "Reference" "D")
-      (property "Value" "1N5822")
-      (property "Footprint" "Diode_TH:DO-201AD_Axial_5.3x25mm_P5mm")
-      (pin "1" "A" "anode")
-      (pin "2" "K" "cathode")
-    )
-    ;; Inductor for LM2596 (100uH through-hole)
-    (symbol "Inductor_100uH"
-      (property "Reference" "L")
-      (property "Value" "100uH")
-      (property "Footprint" "Inductor_TH:Inductor_Axial_8x15mm_P5mm")
-      (pin "1" "1" "passive")
-      (pin "2" "2" "passive")
-    )
-  )
-  (sheet_instances (path "/" (page "1")))
-  (wires
-    ;; 12V Power input: J1 (PWR-12V) -> F1 -> TVS1 -> C_bulk -> L1 -> U3 (LM2596)
-    (path "/" (pts (xy 50 50) (xy 100 50)))
-    (path "/" (pts (xy 100 50) (xy 100 80)))
-    (path "/" (pts (xy 100 80) (xy 150 80)))
-    (path "/" (pts (xy 150 80) (xy 150 110)))
-    (path "/" (pts (xy 150 110) (xy 200 110)))
-    ;; 5V rail from LM2596
-    (path "/" (pts (xy 200 110) (xy 250 110)))
-    (path "/" (pts (xy 250 110) (xy 250 140)))
-    (path "/" (pts (xy 250 140) (xy 300 140)))
-    ;; 3.3V rail from ESP32 onboard regulator
-    (path "/" (pts (xy 200 80) (xy 250 80)))
-    (path "/" (pts (xy 250 80) (xy 250 110)))
-    (path "/" (pts (xy 250 110) (xy 300 110)))
-    ;; 12V rail distribution to motor connectors (direct from input)
-    (path "/" (pts (xy 150 50) (xy 500 50)))
-    (path "/" (pts (xy 500 50) (xy 500 100)))
-    ;; I2C: U1 GPIO8/GPIO9 -> R1/R2 -> U2 SDA/SCL
-    (path "/" (pts (xy 50 150) (xy 100 150)))
-    (path "/" (pts (xy 100 150) (xy 100 200)))
-    (path "/" (pts (xy 100 200) (xy 150 200)))
-    (path "/" (pts (xy 150 200) (xy 150 250)))
-    (path "/" (pts (xy 150 250) (xy 200 250)))
-    (path "/" (pts (xy 200 250) (xy 200 300)))
-    ;; PCA9685 OUT0-OUT8 -> Motor/Fan drivers
-    (path "/" (pts (xy 300 250) (xy 350 250)))
-    (path "/" (pts (xy 350 250) (xy 350 200)))
-    (path "/" (pts (xy 350 200) (xy 400 200)))
-    (path "/" (pts (xy 400 200) (xy 400 150)))
-    (path "/" (pts (xy 400 150) (xy 450 150)))
-    ;; Motor driver channels: each has TH MOSFET + flyback diode + gate R
-    ;; Motor 01-06: Low-side switching, source to GND, drain to connector pin 1
-    ;; Connector pin 2 goes to +12V (pump power)
-    ;; Channel 01 (OUT0 -> Q1 -> D1 -> J8)
-    (path "/" (pts (xy 350 150) (xy 350 180)))
-    (path "/" (pts (xy 350 180) (xy 350 210)))
-    (path "/" (pts (xy 350 210) (xy 380 210)))
-    (path "/" (pts (xy 380 210) (xy 380 240)))
-    (path "/" (pts (xy 380 240) (xy 410 240)))
-    ;; Channel 02 (OUT1 -> Q2 -> D2 -> J9)
-    (path "/" (pts (xy 350 170) (xy 350 200)))
-    (path "/" (pts (xy 350 200) (xy 350 230)))
-    (path "/" (pts (xy 350 230) (xy 380 230)))
-    (path "/" (pts (xy 380 230) (xy 380 260)))
-    (path "/" (pts (xy 380 260) (xy 410 260)))
-    ;; Channel 03 (OUT2 -> Q3 -> D3 -> J10)
-    (path "/" (pts (xy 350 190) (xy 350 220)))
-    (path "/" (pts (xy 350 220) (xy 350 250)))
-    (path "/" (pts (xy 350 250) (xy 380 250)))
-    (path "/" (pts (xy 380 250) (xy 380 280)))
-    (path "/" (pts (xy 380 280) (xy 410 280)))
-    ;; Channel 04 (OUT3 -> Q4 -> D4 -> J11)
-    (path "/" (pts (xy 350 210) (xy 350 240)))
-    (path "/" (pts (xy 350 240) (xy 350 270)))
-    (path "/" (pts (xy 350 270) (xy 380 270)))
-    (path "/" (pts (xy 380 270) (xy 380 300)))
-    (path "/" (pts (xy 380 300) (xy 410 300)))
-    ;; Channel 05 (OUT4 -> Q5 -> D5 -> J12)
-    (path "/" (pts (xy 350 230) (xy 350 260)))
-    (path "/" (pts (xy 350 260) (xy 350 290)))
-    (path "/" (pts (xy 350 290) (xy 380 290)))
-    (path "/" (pts (xy 380 290) (xy 380 320)))
-    (path "/" (pts (xy 380 320) (xy 410 320)))
-    ;; Channel 06 (OUT8 -> Q6 -> D6 -> J13) for MOTOR-06
-    (path "/" (pts (xy 350 250) (xy 350 280)))
-    (path "/" (pts (xy 350 280) (xy 380 280)))
-    (path "/" (pts (xy 380 280) (xy 380 310)))
-    (path "/" (pts (xy 380 310) (xy 410 310)))
-    (path "/" (pts (xy 410 310) (xy 450 310)))
-    ;; Fan control: PCA9685 OUT6 -> Q7 -> J7
-    (path "/" (pts (xy 350 300) (xy 350 330)))
-    (path "/" (pts (xy 350 330) (xy 380 330)))
-    (path "/" (pts (xy 380 330) (xy 380 360)))
-    (path "/" (pts (xy 380 360) (xy 410 360)))
-    (path "/" (pts (xy 410 360) (xy 450 360)))
-    ;; FAN-CONTROL J7 (3-pin: GND pin 1, 12V pin 2, CTRL pin 3)
-    (path "/" (pts (xy 450 400) (xy 450 350)))
-    (path "/" (pts (xy 450 350) (xy 500 350)))
-    (path "/" (pts (xy 500 350) (xy 500 300)))
-    (path "/" (pts (xy 500 300) (xy 550 300)))
-    ;; Motor connectors J8-J13 (6x 2-pin)
-    (path "/" (pts (xy 550 100) (xy 600 100)))
-    (path "/" (pts (xy 600 100) (xy 600 50)))
-    (path "/" (pts (xy 600 50) (xy 650 50)))
-    (path "/" (pts (xy 550 120) (xy 600 120)))
-    (path "/" (pts (xy 600 120) (xy 600 70)))
-    (path "/" (pts (xy 600 70) (xy 650 70)))
-    (path "/" (pts (xy 550 140) (xy 600 140)))
-    (path "/" (pts (xy 600 140) (xy 600 90)))
-    (path "/" (pts (xy 600 90) (xy 650 90)))
-    (path "/" (pts (xy 550 160) (xy 600 160)))
-    (path "/" (pts (xy 600 160) (xy 600 110)))
-    (path "/" (pts (xy 600 110) (xy 650 110)))
-    (path "/" (pts (xy 550 180) (xy 600 180)))
-    (path "/" (pts (xy 600 180) (xy 600 130)))
-    (path "/" (pts (xy 600 130) (xy 650 130)))
-    ;; 12V to motor connectors (pin 2)
-    (path "/" (pts (xy 500 100) (xy 550 100)))
-    (path "/" (pts (xy 500 120) (xy 550 120)))
-    (path "/" (pts (xy 500 140) (xy 550 140)))
-    (path "/" (pts (xy 500 160) (xy 550 160)))
-    (path "/" (pts (xy 500 180) (xy 550 180)))
-    (path "/" (pts (xy 500 200) (xy 550 200)))
-    ;; I2C pullups
-    (path "/" (pts (xy 100 200) (xy 100 250)))
-    (path "/" (pts (xy 150 250) (xy 150 300)))
-    ;; LM2596 feedback and enable
-    (path "/" (pts (xy 200 110) (xy 200 140)))
-    (path "/" (pts (xy 200 140) (xy 150 140)))
-  )
-  ;; Sheet components
-  (symbol_instances
-    (path "/"
-      (symbol "ESP32_C3_Super_Mini"
-        (at 50 50)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes))
-    )
-    (path "/"
-      (symbol "PCA9685"
-        (at 300 250)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes))
-    )
-    (path "/"
-      (symbol "LM2596S_5V"
-        (at 200 110)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes))
-    )
-    ;; Power input section
-    (path "/"
-      (symbol "MKDS_2.5_2_PWR"
-        (at 50 50)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J1")
-        (property "Value" "PWR-12V"))
-    )
-    (path "/"
-      (symbol "Polyfuse_TH"
-        (at 100 50)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "F1")
-        (property "Value" "500mA"))
-    )
-    (path "/"
-      (symbol "TVS_TH"
-        (at 150 80)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D1")
-        (property "Value" "SMAJ5.0A"))
-    )
-    (path "/"
-      (symbol "C_470uF_Axial"
-        (at 150 50)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C1")
-        (property "Value" "470uF"))
-    )
-    (path "/"
-      (symbol "Inductor_100uH"
-        (at 200 50)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "L1")
-        (property "Value" "100uH"))
-    )
-    (path "/"
-      (symbol "Schottky_Diode"
-        (at 200 140)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D2")
-        (property "Value" "1N5822"))
-    )
-    (path "/"
-      (symbol "C_470uF_Axial"
-        (at 250 110)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C2")
-        (property "Value" "470uF"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 250 130)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C3")
-        (property "Value" "100nF"))
-    )
-    ;; 3.3V decoupling on ESP32
-    (path "/"
-      (symbol "C_10uF_Axial"
-        (at 250 80)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C4"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 250 100)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C5"))
-    )
-    ;; I2C pullups R1, R2
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 150 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R1"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 150 220)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R2"))
-    )
-    ;; PCA9685 OE pull-down R3
-    (path "/"
-      (symbol "R_10k_TH"
-        (at 300 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R3"))
-    )
-    ;; PCA9685 V+ decoupling
-    (path "/"
-      (symbol "C_10uF_Axial"
-        (at 320 350)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C6"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 320 370)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C7"))
-    )
-    ;; Motor driver channel 01: Q1 (OUT0 -> Gate) + D3 (flyback)
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 150)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q1")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 180)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D3")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 150)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R4"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 170)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C8"))
-    )
-    ;; Motor driver channel 02: Q2 (OUT1 -> Gate) + D4 (flyback)
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 170)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q2")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D4")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 170)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R5"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 190)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C9"))
-    )
-    ;; Motor driver channel 03: Q3 (OUT2 -> Gate) + D5 (flyback)
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 190)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q3")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 220)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D5")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 190)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R6"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 210)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C10"))
-    )
-    ;; Motor driver channel 04: Q4 (OUT3 -> Gate) + D6 (flyback)
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 210)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q4")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 240)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D6")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 210)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R7"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 230)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C11"))
-    )
-    ;; Motor driver channel 05: Q5 (OUT4 -> Gate) + D7 (flyback)
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 230)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q5")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 260)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D7")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 230)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R8"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 250)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C12"))
-    )
-    ;; Motor driver channel 06: Q6 (OUT8 -> Gate) + D8 (flyback) for MOTOR-06
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 250)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q6")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 280)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D8")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 250)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R9"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 270)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C13"))
-    )
-    ;; Fan control: PCA9685 OUT6 -> Q7 -> J7
-    (path "/"
-      (symbol "TH_MOSFET"
-        (at 380 310)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "Q7")
-        (property "Value" "IRLZ44N"))
-    )
-    (path "/"
-      (symbol "TH_Diode"
-        (at 380 340)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "D9")
-        (property "Value" "1N4007"))
-    )
-    (path "/"
-      (symbol "R_4k7_TH"
-        (at 420 310)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "R10"))
-    )
-    (path "/"
-      (symbol "C_100nF_Axial"
-        (at 420 330)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "C14"))
-    )
-    ;; Motor connector J8 (MOTOR-01)
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 100)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J8")
-        (property "Value" "MOTOR-01"))
-    )
-    ;; Motor connector J9 (MOTOR-02)
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 120)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J9")
-        (property "Value" "MOTOR-02"))
-    )
-    ;; Motor connector J10 (MOTOR-03)
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 140)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J10")
-        (property "Value" "MOTOR-03"))
-    )
-    ;; Motor connector J11 (MOTOR-04)
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 160)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J11")
-        (property "Value" "MOTOR-04"))
-    )
-    ;; Motor connector J12 (MOTOR-05)
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 180)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J12")
-        (property "Value" "MOTOR-05"))
-    )
-    ;; Motor connector J13 (MOTOR-06) - 6th pump channel
-    (path "/"
-      (symbol "MKDS_2.5_2"
-        (at 550 200)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J13")
-        (property "Value" "MOTOR-06"))
-    )
-    ;; FAN-CONTROL J7 (3-pin: GND pin 1, 12V pin 2, CTRL pin 3)
-    (path "/"
-      (symbol "MKDS_2.5_3"
-        (at 450 400)
-        (unit 1)
-        (dnp no)
-        (fields_autoplaced yes)
-        (property "Reference" "J7")
-        (property "Value" "FAN-CONTROL"))
-    )
-  )
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "5a7c3e8f-2b1d-4f8a-9c6e-7d4f1b2e8a3c")
+	(paper "A4")
+	(title_block
+		(title "Grow-Controller C3 Super Mini")
+		(date "2026-12-03")
+		(rev "1.0")
+		(company "Tino Schneider")
+		(comment 1 "ESP32-C3 Super Mini + PCA9685 + 6x Motor Driver + LM2596S-5.0")
+		(comment 2 "100% THT, MKDS 2.5/5.08 connectors")
+		(comment 3 "Plan reference: pcb_c3_super_mini_plan.md")
+		(comment 4 "")
+		(comment 5 "")
+		(comment 6 "")
+		(comment 7 "")
+		(comment 8 "")
+		(comment 9 "")
+	)
+	(lib_symbols
+		;; ============================================================
+		;; POWER SYMBOLS
+		;; ============================================================
+		(symbol "GND"
+			(extends "power:GND")
+			(pin power_in line (at 0 0 0) (length 0) (name "GND" "GND" "GND") (number "1") (effects (font (size 1.27 1.27))))
+		)
+		(symbol "VCC_12V"
+			(extends "power:VCC")
+			(pin power_in line (at 0 0 0) (length 0) (name "12V" "12V" "12V") (number "1") (effects (font (size 1.27 1.27))))
+		)
+		(symbol "VCC_5V"
+			(extends "power:VCC")
+			(pin power_in line (at 0 0 0) (length 0) (name "5V" "5V" "5V") (number "1") (effects (font (size 1.27 1.27))))
+		)
+		(symbol "VCC_3V3"
+			(extends "power:VCC")
+			(pin power_in line (at 0 0 0) (length 0) (name "3V3" "3V3" "3V3") (number "1") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; ESP32-C3 Super Mini - 2x8 pin header module
+		;; ============================================================
+		(symbol "ESP32_C3_SuperMini"
+			(extends "Connector_Generic:Conn_02x08")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "U1"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "ESP32_C3_SuperMini"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "ESP32_C3_SuperMini:ESP32-C3-SuperMini_2x08_2.54mm"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Datasheet" "https://dl.artronshop.co.th/ESP32-C3%20SuperMini%20datasheet.pdf"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "GPIO0" "SSR_LICHT" "0") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "GPIO1" "SSR_ABLUFT" "1") (number "2") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 5.08 0) (length 2.54) (name "GPIO2" "NC_STRAP" "2") (number "3") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 7.62 0) (length 2.54) (name "GPIO3" "SSR_UMLUFT" "3") (number "4") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 10.16 0) (length 2.54) (name "GPIO4" "SSR_HEIZUNG" "4") (number "5") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 12.7 0) (length 2.54) (name "GPIO5" "SSR_WATER" "5") (number "6") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 15.24 0) (length 2.54) (name "GPIO6" "NC" "6") (number "7") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 17.78 0) (length 2.54) (name "GPIO7" "PCA9685_SDA" "7") (number "8") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 20.32 0) (length 2.54) (name "GPIO8" "NC_STRAP" "8") (number "9") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 22.86 0) (length 2.54) (name "GPIO9" "NC_STRAP" "9") (number "10") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 25.4 0) (length 2.54) (name "GPIO10" "PCA9685_SCL" "10") (number "11") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 27.94 0) (length 2.54) (name "GPIO11" "NC" "11") (number "12") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 30.48 0) (length 2.54) (name "GPIO12" "NC" "12") (number "13") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 33.02 0) (length 2.54) (name "GPIO13" "NC" "13") (number "14") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 35.56 0) (length 2.54) (name "GPIO14" "NC" "14") (number "15") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 38.1 0) (length 2.54) (name "GPIO15" "NC" "15") (number "16") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; PCA9685 I2C PWM Controller
+		;; ============================================================
+		(symbol "PCA9685"
+			(extends "Interface_I2C:PCA9685")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "U2"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "PCA9685"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Package_SO:SOIC-28_7.5x17.5mm_P1.27mm"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Datasheet" "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "SDA" "SDA" "18") (number "18") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "SCL" "SCL" "19") (number "19") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 5.08 0) (length 2.54) (name "OE" "OE_N" "4") (number "4") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 7.62 0) (length 2.54) (name "OUT0" "MOTOR_1" "6") (number "6") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 10.16 0) (length 2.54) (name "OUT1" "MOTOR_2" "7") (number "7") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 12.7 0) (length 2.54) (name "OUT2" "MOTOR_3" "8") (number "8") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 15.24 0) (length 2.54) (name "OUT3" "MOTOR_4" "9") (number "9") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 17.78 0) (length 2.54) (name "OUT4" "MOTOR_5" "10") (number "10") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 20.32 0) (length 2.54) (name "OUT5" "MOTOR_6" "11") (number "11") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 22.86 0) (length 2.54) (name "OUT6" "FAN_CTRL" "12") (number "12") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 25.4 0) (length 2.54) (name "OUT7" "RESERVE" "13") (number "13") (effects (font (size 1.27 1.27))))
+			(pin power_in line (at 0 27.94 0) (length 2.54) (name "VCC" "5V" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin power_in line (at 0 30.48 0) (length 2.54) (name "GND" "GND" "14") (number "14") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; IRLZ44N MOSFET (TO-220) - for motor drivers
+		;; ============================================================
+		(symbol "IRLZ44N"
+			(extends "Transistor_FET:IRLZ44N")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "Q"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "IRLZ44N"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "G" "G" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "D" "D" "2") (number "2") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 5.08 0) (length 2.54) (name "S" "S" "3") (number "3") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 1N4007 Flyback Diode (DO-41)
+		;; ============================================================
+		(symbol "1N4007"
+			(extends "Diode:D_DO-41")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "D"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "1N4007"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Diode_THT:D_DO-41_SOD81_P7.62mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "K" "K" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "A" "A" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 4.7k Resistor (axial)
+		;; ============================================================
+		(symbol "R_4k7"
+			(extends "Resistor:R")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "R"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "4.7k"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 100nF Capacitor (axial)
+		;; ============================================================
+		(symbol "C_100n"
+			(extends "Capacitor:C")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "C"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "100n"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Capacitor_THT:CP_Axial_D4.0_L10.0mm_P10.16mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 470uF Electrolytic Capacitor (axial)
+		;; ============================================================
+		(symbol "C_470u"
+			(extends "Capacitor:C_Polarized")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "C"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "470u"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Capacitor_THT:CP_Axial_D10.0_L20.0mm_P15.24mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "+" "+" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "-" "-" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 100uH Inductor (axial)
+		;; ============================================================
+		(symbol "L_100uH"
+			(extends "Inductor:L")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "L"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "100uH"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Inductor_THT:L_Axial_D5.0_L12.5mm_P15.24mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; 1N5822 Schottky Diode (DO-201AD)
+		;; ============================================================
+		(symbol "1N5822"
+			(extends "Diode:D_DO-201AD")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "D"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "1N5822"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Diode_THT:D_DO-201AD_P10.16mm_Horizontal"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "K" "K" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "A" "A" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; LM2596S-5.0 (TO-220-5)
+		;; ============================================================
+		(symbol "LM2596S_5_0"
+			(extends "Regulator_Controller:LM2596-5.0")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "U"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "LM2596S-5.0"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Package_TO_SOT_THT:TO-220-5_Vertical_TabDown"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm2596.pdf"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin power_in line (at 0 0 0) (length 2.54) (name "VIN" "VIN" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin power_out line (at 0 2.54 0) (length 2.54) (name "VOUT" "VOUT" "2") (number "2") (effects (font (size 1.27 1.27))))
+			(pin power_in line (at 0 5.08 0) (length 2.54) (name "GND" "GND" "3") (number "3") (effects (font (size 1.27 1.27))))
+			(pin input line (at 0 7.62 0) (length 2.54) (name "ON_OFF" "ON_OFF" "4") (number "4") (effects (font (size 1.27 1.27))))
+			(pin power_in line (at 0 10.16 0) (length 2.54) (name "TAB" "TAB" "5") (number "5") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; Polyfuse 500mA (axial)
+		;; ============================================================
+		(symbol "Polyfuse_500mA"
+			(extends "Fuse:Fuse_Axial")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "F"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "500mA"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Fuse_THT:Fuse_Axial_D8.5_L23.0mm_P20.32mm"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; SMAJ5.0A TVS Diode (SOD-123FL - SMD but axial footprint used)
+		;; ============================================================
+		(symbol "SMAJ5_0A"
+			(extends "Diode:TVS_DO-214AC")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "D"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "SMAJ5.0A"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Diode_SMD:D_SOD-123FL"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "K" "K" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "A" "A" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; MKDS 2.5/2-5.08 2-pole terminal block
+		;; ============================================================
+		(symbol "MKDS_2_5_2_5.08"
+			(extends "Connector:Conn_01x02")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "J"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "MKDS_2.5/2-5.08"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Connector_TerminalBlock:Phoenix_MKDS_2.5_2-5.08"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Manufacturer" "Phoenix Contact"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "MPN" "1757242"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+		)
+		
+		;; ============================================================
+		;; MKDS 2.5/3-5.08 3-pole terminal block
+		;; ============================================================
+		(symbol "MKDS_2_5_3_5.08"
+			(extends "Connector:Conn_01x03")
+			(pin_numbers hide)
+			(pin_names hide)
+			(in_bom yes)
+			(on_board yes)
+			(dnp no)
+			(fields_autoplaced yes)
+			(property "Reference" "J"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Value" "MKDS_2.5/3-5.08"
+				(at 0 5.08)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Footprint" "Connector_TerminalBlock:Phoenix_MKDS_2.5_3-5.08"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "Manufacturer" "Phoenix Contact"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(property "MPN" "1757255"
+				(at 0 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin passive line (at 0 0 0) (length 2.54) (name "1" "1" "1") (number "1") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 2.54 0) (length 2.54) (name "2" "2" "2") (number "2") (effects (font (size 1.27 1.27))))
+			(pin passive line (at 0 5.08 0) (length 2.54) (name "3" "3" "3") (number "3") (effects (font (size 1.27 1.27))))
+		)
+	)
+	
+	;; ============================================================
+	;; SHEET CONTENT - Symbols placed on the root sheet
+	;; ============================================================
+	(symbol_instances
+		(path "/"
+			(reference "U1"
+				(unit 1)
+				(uuid "5a7c3e8f2b1d4f8a9c6e7d4f1b2e8a3c")
+			)
+			(reference "U2"
+				(unit 1)
+				(uuid "6b8d4f9e3c2a5f9b0d7e8f2a1c3b4d5e")
+			)
+		)
+	)
+	
+	(symbols
+		;; U1 - ESP32-C3 Super Mini
+		(symbol
+			(lib_id "ESP32_C3_SuperMini")
+			(at 100 50 0)
+			(unit 1)
+			(exclude_from_sim no)
+			(exclude_from_bom no)
+			(dnp no)
+			(uuid "5a7c3e8f2b1d4f8a9c6e7d4f1b2e8a3c")
+			(property "Reference" "U1"
+				(at 100 40 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Value" "ESP32_C3_SuperMini"
+				(at 100 95 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Footprint" "ESP32_C3_SuperMini:ESP32-C3-SuperMini_2x08_2.54mm"
+				(at 100 40 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin "1" (uuid "a1"))
+			(pin "2" (uuid "a2"))
+			(pin "3" (uuid "a3"))
+			(pin "4" (uuid "a4"))
+			(pin "5" (uuid "a5"))
+			(pin "6" (uuid "a6"))
+			(pin "7" (uuid "a7"))
+			(pin "8" (uuid "a8"))
+			(pin "9" (uuid "a9"))
+			(pin "10" (uuid "a10"))
+			(pin "11" (uuid "a11"))
+			(pin "12" (uuid "a12"))
+			(pin "13" (uuid "a13"))
+			(pin "14" (uuid "a14"))
+			(pin "15" (uuid "a15"))
+			(pin "16" (uuid "a16"))
+		)
+		
+		;; U2 - PCA9685
+		(symbol
+			(lib_id "PCA9685")
+			(at 100 150 0)
+			(unit 1)
+			(exclude_from_sim no)
+			(exclude_from_bom no)
+			(dnp no)
+			(uuid "6b8d4f9e3c2a5f9b0d7e8f2a1c3b4d5e")
+			(property "Reference" "U2"
+				(at 100 140 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Value" "PCA9685"
+				(at 100 195 0)
+				(effects (font (size 1.27 1.27)) (justify left))
+			)
+			(property "Footprint" "Package_SO:SOIC-28_7.5x17.5mm_P1.27mm"
+				(at 100 140 0)
+				(effects (font (size 1.27 1.27)) hide)
+			)
+			(pin "1" (uuid "b1"))
+			(pin "2" (uuid "b2"))
+			(pin "3" (uuid "b3"))
+			(pin "4" (uuid "b4"))
+			(pin "5" (uuid "b5"))
+			(pin "6" (uuid "b6"))
+			(pin "7" (uuid "b7"))
+			(pin "8" (uuid "b8"))
+			(pin "9" (uuid "b9"))
+			(pin "10" (uuid "b10"))
+			(pin "11" (uuid "b11"))
+			(pin "12" (uuid "b12"))
+			(pin "13" (uuid "b13"))
+			(pin "14" (uuid "b14"))
+			(pin "15" (uuid "b15"))
+			(pin "16" (uuid "b16"))
+			(pin "17" (uuid "b17"))
+			(pin "18" (uuid "b18"))
+			(pin "19" (uuid "b19"))
+			(pin "20" (uuid "b20"))
+			(pin "21" (uuid "b21"))
+			(pin "22" (uuid "b22"))
+			(pin "23" (uuid "b23"))
+			(pin "24" (uuid "b24"))
+			(pin "25" (uuid "b25"))
+			(pin "26" (uuid "b26"))
+			(pin "27" (uuid "b27"))
+			(pin "28" (uuid "b28"))
+		)
+	)
+	
+	;; ============================================================
+	;; NETS / WIRES / LABELS
+	;; ============================================================
+	(nets
+		(net
+			(name "12V")
+			(code 1)
+		)
+		(net
+			(name "5V")
+			(code 2)
+		)
+		(net
+			(name "3V3")
+			(code 3)
+		)
+		(net
+			(name "GND")
+			(code 0)
+		)
+		(net
+			(name "SDA")
+			(code 4)
+		)
+		(net
+			(name "SCL")
+			(code 5)
+		)
+		(net
+			(name "OE_N")
+			(code 6)
+		)
+		(net
+			(name "MOTOR_1")
+			(code 7)
+		)
+		(net
+			(name "MOTOR_2")
+			(code 8)
+		)
+		(net
+			(name "MOTOR_3")
+			(code 9)
+		)
+		(net
+			(name "MOTOR_4")
+			(code 10)
+		)
+		(net
+			(name "MOTOR_5")
+			(code 11)
+		)
+		(net
+			(name "MOTOR_6")
+			(code 12)
+		)
+		(net
+			(name "FAN_CTRL")
+			(code 13)
+		)
+		(net
+			(name "SSR_LICHT")
+			(code 14)
+		)
+		(net
+			(name "SSR_ABLUFT")
+			(code 15)
+		)
+		(net
+			(name "SSR_UMLUFT")
+			(code 16)
+		)
+		(net
+			(name "SSR_HEIZUNG")
+			(code 17)
+		)
+		(net
+			(name "SSR_WATER")
+			(code 18)
+		)
+	)
+	
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
 )
