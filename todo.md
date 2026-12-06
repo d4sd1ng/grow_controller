@@ -46,3 +46,11 @@ Maßgeblicher Stand durch Nutzer geklärt: lokaler Arbeitsstand auf Base. PCB/CA
 Prüfbericht: [AP-000.1](docs/AP-000.1-audit.md).
 
 CI blockiert: GitHub startet Job wegen einer Abrechnungsblockade des Kontos nicht (Lauf 47689796180). Kein Merge.
+
+## Fortsetzung nach Wiederherstellung
+
+- [x] Maßgebliche lokale C3-Änderungen zusätzlich unverändert in separatem Branch sichern: PR #21, Commit 3533464.
+- [x] Lokalen C3-Inhalt prüfen: keine Pads/Leiterbahnen in Haupt-PCB, leere CAM-Nutzdaten; Nachweise im Prüfbericht.
+- [ ] Umfang klären: reine unveränderte Bestandssicherung/Bereinigung oder zusätzlich ausdrücklich beauftragte CAD-Fertigstellung.
+
+Keine CAD-Inhalte, Anschlüsse oder Layouts eigenständig ergänzt. Vier Homepage-Branches und fremder Workflow bleiben bis zur Klärung bestehen.

@@ -99,5 +99,252 @@
     "committed_HEAD/generated_c3_mini.kicad_pcb": "1f94ce86f45f554a7fa0331e8a5bee67b761658997ea827582ef931c6d5becda",
     "committed_HEAD/recreated_c3_mini.kicad_pcb": "ca7e0617d11cfd7ffde72447e6bd571931cd537b339551605dbb7a06660f3b38",
     "committed_HEAD/sensor_pcb_routed_candidate.kicad_pcb": "05361fea7a43a602a5bcb4731863c8448f8b00cfce5354795b141306583a330f"
+  },
+  "local_content_inventory": {
+    "source_revision": "dce3f3e0a2fe72f55c5bf6a64487eee5ea2f5e50",
+    "pcb_files": [
+      {
+        "path": "hardware/cad/c3_super_mini.kicad_pcb",
+        "sha256": "38b854583c9aa82bba5197ffa3e5dca8b6e47f71d676579d47971a1d5a4d1765",
+        "bytes": 8567,
+        "literal_object_counts": {
+          "pad": 0,
+          "segment": 0,
+          "via": 0,
+          "zone": 0,
+          "footprint": 15,
+          "gr_line": 4,
+          "gr_rect": 0
+        }
+      },
+      {
+        "path": "hardware/cad/recreated_c3_mini.kicad_pcb",
+        "sha256": "ca7e0617d11cfd7ffde72447e6bd571931cd537b339551605dbb7a06660f3b38",
+        "bytes": 21422,
+        "literal_object_counts": {
+          "pad": 0,
+          "segment": 0,
+          "via": 0,
+          "zone": 0,
+          "footprint": 53,
+          "gr_line": 4,
+          "gr_rect": 0
+        }
+      },
+      {
+        "path": "hardware/cad/generated_c3_mini.kicad_pcb",
+        "sha256": "1f94ce86f45f554a7fa0331e8a5bee67b761658997ea827582ef931c6d5becda",
+        "bytes": 1999,
+        "literal_object_counts": {
+          "pad": 0,
+          "segment": 0,
+          "via": 0,
+          "zone": 0,
+          "footprint": 0,
+          "gr_line": 0,
+          "gr_rect": 0
+        }
+      }
+    ],
+    "gerber_drill_files": [
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Adhesive.gba",
+        "sha256": "fb625e2b006b43c477cff4236ac75210885ad2ccf1a8de662edd7ebfd3357fbe",
+        "bytes": 473,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Courtyard.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Cu.gbl",
+        "sha256": "6c0087024ab8155260aefe75ccb01565c8e6cea18b3477007b8d9be507a5c87e",
+        "bytes": 478,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Fab.gbr",
+        "sha256": "a335f4a08612f8645d27814d1a0c66d818f233377eb8329a139c578aab6908de",
+        "bytes": 456,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Mask.gbs",
+        "sha256": "8400d397000848d994c2e23f98aa48f0899547f97af7aabb40271e6c313bded7",
+        "bytes": 479,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Paste.gbp",
+        "sha256": "126521e80cd1f6643ff3c6c936944e7383e67cacf795c3c538c8bb22c0957748",
+        "bytes": 474,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-B_Silkscreen.gbo",
+        "sha256": "4fb73e715f30b961c1653099a01676b80f5dc2576dbb416260588e150d5ef63b",
+        "bytes": 475,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-Edge_Cuts.gm1",
+        "sha256": "2e1002f26645051b8cad83e33ab7bcb12df3e9bf91182b576420b71564305dc2",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Adhesive.gta",
+        "sha256": "1c11a0cef12436ee17b33cb618d3b387b6ae7d81d636b7792ccf244b2c7d6a6f",
+        "bytes": 473,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Courtyard.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Cu.gtl",
+        "sha256": "a0efa7ec6e048eefc7c0f743ce38cafca47f887b027015746b1d159de14391cb",
+        "bytes": 478,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Fab.gbr",
+        "sha256": "6fda9c352ef42eab99eb26fcbb5b58b5f8e8b73d2579e4ea039372851da79c61",
+        "bytes": 456,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Mask.gts",
+        "sha256": "2d2340aabef3bb969804d3852a22a5f94898d5110120e28b65524f134a096a9b",
+        "bytes": 479,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Paste.gtp",
+        "sha256": "860596b82a0f8d388ac7485f2e359653470bff09d7f1b74f8dd11c6333a3c8c1",
+        "bytes": 474,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-F_Silkscreen.gto",
+        "sha256": "76351e05a6ab52f1f6bfb2182bc28ff13af1857e297fac369a971eba2c6bcd75",
+        "bytes": 475,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-Margin.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_1.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_2.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_3.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_4.gbr",
+        "sha256": "9b8c8656f6231b033a5a2c393a50867a0085a88733dcea73a10a9fab5dac0f5d",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_Comments.gbr",
+        "sha256": "a82eba3cddadb48b37ec9025d17ca49785a04ed6e6a9cc7777ae5df97cd3d66a",
+        "bytes": 450,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_Drawings.gbr",
+        "sha256": "60d95dc665c5d0792d8a708cd8fd8692937e60a9ec946deeb4a51d7034fc874e",
+        "bytes": 457,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_Eco1.gbr",
+        "sha256": "7f5fdfcdcf094ac87b545aca3649a66396632041bba56959f13fc13efee2b8fc",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-User_Eco2.gbr",
+        "sha256": "9bd42e9a2a272e66f765eeeb61f076c978ae260c2282793d550770ba82b335c2",
+        "bytes": 447,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini-job.gbrjob",
+        "sha256": "c3d83df11b5a42806f041b6654c1081747b58e6e50067145fce8d9b04aaec0b0",
+        "bytes": 4272,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      },
+      {
+        "path": "hardware/cad/gerbers/generated_c3_mini.drl",
+        "sha256": "78aa83eb04ef1f2cdc83d4a8b05636ffd818ff542fa3db49f9971b0bc392f772",
+        "bytes": 281,
+        "gerber_draw_move_flash_commands": 0,
+        "excellon_coordinate_lines": 0
+      }
+    ],
+    "local_modified_sources": [
+      {
+        "path": "hardware/cad/c3_super_mini.kicad_sch",
+        "sha256": "e8a09525399c422e921d3ad05b700fbfad8c0f92f614166858c8c5e82561e280"
+      },
+      {
+        "path": "hardware/cad/c3_super_mini.kicad_pro",
+        "sha256": "3b7e860cbf4244b04c14ce86679d468b3b3e201cc95b4a91a166f7d7b91a4e26"
+      }
+    ]
+  },
+  "preservation": {
+    "branch": "ap-000/local-cad-preservation",
+    "head": "353346487be79c243b00dd19f6ae51facc6ca1b6",
+    "pull_request": "https://github.com/d4sd1ng/grow_controller/pull/21",
+    "original_files_equal_preservation_commit": true
   }
 }
