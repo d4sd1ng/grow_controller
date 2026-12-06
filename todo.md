@@ -5,8 +5,9 @@
 Status: in Arbeit
 
 - [x] Lokalen Ausgangsstand auf Base erfassen.
-- [ ] Arbeitsstand, Git-Historie und betroffene Homepage-Branches vollständig sichern und verifizieren.
-- [ ] Veröffentlichte Grow-Controller-Stände und vier projektfremde Homepage-Branches vergleichen.
+- [x] Lokalen Arbeitsstand und Git-Historien beider Repositorys sichern und verifizieren.
+- [ ] Vor Branchlöschungen Sicherungsumfang einschließlich benötigter GitHub-Artefakte abschließend prüfen.
+- [x] Veröffentlichte Grow-Controller-Stände und vier projektfremde Homepage-Branches vergleichen.
 - [ ] Heruntergeladene Fertigungsunterlagen lokalisieren und endgültige Revision belegen.
 - [ ] KiCad, Gerber/Bohrdaten, Stücklisten, Pinbelegungen, Archive, Prüfsummen, CI und Verweise abgleichen.
 - [ ] Ausschließlich fehlende relevante Dateien gezielt übertragen.
@@ -27,7 +28,7 @@ Keine lokalen Änderungen automatisch übernehmen oder rückgängig machen.
 Fehlende todo.md nach ausdrücklicher Nutzerfreigabe im separaten AP-000-Arbeitsbranch angelegt.
 Firmware, Fertigungsdaten und Originalarbeitsstand unverändert.
 Technische Funktionstests: noch nicht ausgeführt; bisher ausschließlich Dokumentation.
-Commits und Pull Requests: noch offen.
+Commits: siehe Branch `ap-000/grow-controller-audit`. Pull Request wird als Entwurf erstellt.
 
 ## Reihenfolge und Abnahme
 
@@ -37,5 +38,7 @@ Keine pauschale Konfliktauflösung mittels ours/theirs. Keine Löschung ohne vol
 
 ## Offene Prüfpunkte
 
-Endgültige Fertigungsrevision und heruntergeladene Archive noch nicht verifiziert.
-Veröffentlichter Stand und Sensorarchive noch nicht abschließend abgeglichen.
+C3-Download entspricht veröffentlichtem Grow-Controller-Featurebranch; gemeinsamer Inhalt des Homepage-Archivs nur in Exportzeitstempeln abweichend.
+Sensor-CAM-ZIP unverändert übertragen; 9 CAM-Prüfsummen und Quellhash gegen main geprüft.
+Endgültige Revision wegen abweichendem lokalem HEAD und widersprüchlicher Fertigungsdokumentation weiterhin ungeklärt.
+Prüfbericht: [AP-000.1](docs/AP-000.1-audit.md).
