@@ -28,7 +28,7 @@ Keine lokalen Änderungen automatisch übernehmen oder rückgängig machen.
 Fehlende todo.md nach ausdrücklicher Nutzerfreigabe im separaten AP-000-Arbeitsbranch angelegt.
 Firmware, Fertigungsdaten und Originalarbeitsstand unverändert.
 Technische Funktionstests: noch nicht ausgeführt; bisher ausschließlich Dokumentation.
-Commits: siehe Branch `ap-000/grow-controller-audit`. Pull Request wird als Entwurf erstellt.
+Commits: siehe Branch `ap-000/grow-controller-audit`. Entwurfs-PR: https://github.com/d4sd1ng/grow_controller/pull/20 .
 
 ## Reihenfolge und Abnahme
 
@@ -42,3 +42,5 @@ C3-Download entspricht veröffentlichtem Grow-Controller-Featurebranch; gemeinsa
 Sensor-CAM-ZIP unverändert übertragen; 9 CAM-Prüfsummen und Quellhash gegen main geprüft.
 Endgültige Revision wegen abweichendem lokalem HEAD und widersprüchlicher Fertigungsdokumentation weiterhin ungeklärt.
 Prüfbericht: [AP-000.1](docs/AP-000.1-audit.md).
+
+CI blockiert: GitHub startet Job wegen einer Abrechnungsblockade des Kontos nicht (Lauf 47689796180). Kein Merge.
