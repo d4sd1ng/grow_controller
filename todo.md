@@ -2,7 +2,7 @@
 
 ## AP-000.1 – Grow-Controller-Bereinigung
 
-Status: in Arbeit
+Status: blockiert
 
 - [x] Lokalen Ausgangsstand auf Base erfassen.
 - [x] Lokalen Arbeitsstand und Git-Historien beider Repositorys sichern und verifizieren.
@@ -27,7 +27,7 @@ Keine lokalen Änderungen automatisch übernehmen oder rückgängig machen.
 
 Fehlende todo.md nach ausdrücklicher Nutzerfreigabe im separaten AP-000-Arbeitsbranch angelegt.
 Firmware, Fertigungsdaten und Originalarbeitsstand unverändert.
-Technische Funktionstests: noch nicht ausgeführt; bisher ausschließlich Dokumentation.
+KiCad-9.0.2-Prüfungen an Kopien der lokalen Quellen ausgeführt; Ladefehler und DRC-Befunde im Prüfbericht dokumentiert. Keine CAD-Reparatur.
 Commits: siehe Branch `ap-000/grow-controller-audit`. Entwurfs-PR: https://github.com/d4sd1ng/grow_controller/pull/20 .
 
 ## Reihenfolge und Abnahme
@@ -40,7 +40,7 @@ Keine pauschale Konfliktauflösung mittels ours/theirs. Keine Löschung ohne vol
 
 C3-Download entspricht veröffentlichtem Grow-Controller-Featurebranch; gemeinsamer Inhalt des Homepage-Archivs nur in Exportzeitstempeln abweichend.
 Sensor-CAM-ZIP unverändert übertragen; 9 CAM-Prüfsummen und Quellhash gegen main geprüft.
-Endgültige Revision wegen abweichendem lokalem HEAD und widersprüchlicher Fertigungsdokumentation weiterhin ungeklärt.
+Maßgeblicher Stand durch Nutzer geklärt: lokaler Arbeitsstand auf Base. Technischer Blocker: PCB/CAM-Dateien fehlen im Arbeitsverzeichnis; lokale C3-Quelle kann nicht geladen werden. Historische Archive ersetzen den lokalen Stand nicht.
 Prüfbericht: [AP-000.1](docs/AP-000.1-audit.md).
 
 CI blockiert: GitHub startet Job wegen einer Abrechnungsblockade des Kontos nicht (Lauf 47689796180). Kein Merge.

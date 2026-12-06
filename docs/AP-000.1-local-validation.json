@@ -1,0 +1,103 @@
+{
+  "tool": "kicad-cli",
+  "version": "9.0.2",
+  "authority": "User selected original local working state on Base",
+  "local_head": "dce3f3e0a2fe72f55c5bf6a64487eee5ea2f5e50",
+  "results": [
+    {
+      "evidence_file": "c3_super_mini.kicad_pcb.result.json",
+      "command": [
+        "kicad-cli",
+        "pcb",
+        "drc",
+        "--exit-code-violations",
+        "--output",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/c3_super_mini.kicad_pcb.drc.txt",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/committed_HEAD/c3_super_mini.kicad_pcb"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "Fehler beim Laden der Platine.\n"
+    },
+    {
+      "evidence_file": "generated_c3_mini.kicad_pcb.result.json",
+      "command": [
+        "kicad-cli",
+        "pcb",
+        "drc",
+        "--exit-code-violations",
+        "--output",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/generated_c3_mini.kicad_pcb.drc.txt",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/committed_HEAD/generated_c3_mini.kicad_pcb"
+      ],
+      "exit_code": 5,
+      "stdout": "1 Verst\u00f6\u00dfe gefunden\nUnverbundene Elemente (0) gefunden\nDRC-Bericht wurde gespeichert in /home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/generated_c3_mini.kicad_pcb.drc.txt\n",
+      "stderr": ""
+    },
+    {
+      "evidence_file": "recreated_c3_mini.kicad_pcb.result.json",
+      "command": [
+        "kicad-cli",
+        "pcb",
+        "drc",
+        "--exit-code-violations",
+        "--output",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/recreated_c3_mini.kicad_pcb.drc.txt",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/committed_HEAD/recreated_c3_mini.kicad_pcb"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "Fehler beim Laden der Platine.\n"
+    },
+    {
+      "evidence_file": "schematic-netlist-result.json",
+      "command": [
+        "kicad-cli",
+        "sch",
+        "export",
+        "netlist",
+        "--output",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/local_c3.net",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/c3_super_mini.kicad_sch"
+      ],
+      "exit_code": 3,
+      "stdout": "",
+      "stderr": "Konnte Schaltplan nicht laden\n"
+    },
+    {
+      "evidence_file": "sensor_pcb_routed_candidate.kicad_pcb.result.json",
+      "command": [
+        "kicad-cli",
+        "pcb",
+        "drc",
+        "--exit-code-violations",
+        "--output",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/sensor_pcb_routed_candidate.kicad_pcb.drc.txt",
+        "/home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/committed_HEAD/sensor_pcb_routed_candidate.kicad_pcb"
+      ],
+      "exit_code": 5,
+      "stdout": "35 Verst\u00f6\u00dfe gefunden\nUnverbundene Elemente (0) gefunden\nDRC-Bericht wurde gespeichert in /home/d4sd1ng/ap000-backups/20261206-200828/local-revision-validation/sensor_pcb_routed_candidate.kicad_pcb.drc.txt\n",
+      "stderr": ""
+    }
+  ],
+  "sensor_drc_categories": {
+    "track_dangling": 2,
+    "holes_co_located": 8,
+    "lib_footprint_issues": 25
+  },
+  "source_and_evidence_sha256": {
+    "c3_super_mini.kicad_pro": "3b7e860cbf4244b04c14ce86679d468b3b3e201cc95b4a91a166f7d7b91a4e26",
+    "sensor_pcb_routed_candidate.kicad_pcb.result.json": "b09a73a33709ce86c9e9d68e140e26183b32e797594d749208f69057dbbe44f0",
+    "generated_c3_mini.kicad_pcb.result.json": "e6075c5476d82a6afcc201fc1dda50257b2aa9e47b2af17cfa111ac5410a223c",
+    "generated_c3_mini.kicad_pcb.drc.txt": "a19b904d1076d3cf66d0300f979b20ddb8435d8c94ea96b35c490c5e319524f3",
+    "c3_super_mini.kicad_pcb.result.json": "7c7ca6f9fcdc526f07b48ac6a248971832b339e61edf702d64e825ae003fe1d3",
+    "schematic-netlist-result.json": "1abba20936c44583c21fde86e3769dd3e02f7df96179aa3ae36660f1178d9028",
+    "sensor_pcb_routed_candidate.kicad_pcb.drc.txt": "9515c7e809f78683b83ea951f1489630fe2ebea9e087e8a662ca94a13a795ab3",
+    "recreated_c3_mini.kicad_pcb.result.json": "3e964327a0cf18ef6b83e069a08ae7090992a4866ef158fe19dda5f2df3de8a5",
+    "c3_super_mini.kicad_sch": "e8a09525399c422e921d3ad05b700fbfad8c0f92f614166858c8c5e82561e280",
+    "committed_HEAD/c3_super_mini.kicad_pcb": "38b854583c9aa82bba5197ffa3e5dca8b6e47f71d676579d47971a1d5a4d1765",
+    "committed_HEAD/generated_c3_mini.kicad_pcb": "1f94ce86f45f554a7fa0331e8a5bee67b761658997ea827582ef931c6d5becda",
+    "committed_HEAD/recreated_c3_mini.kicad_pcb": "ca7e0617d11cfd7ffde72447e6bd571931cd537b339551605dbb7a06660f3b38",
+    "committed_HEAD/sensor_pcb_routed_candidate.kicad_pcb": "05361fea7a43a602a5bcb4731863c8448f8b00cfce5354795b141306583a330f"
+  }
+}
