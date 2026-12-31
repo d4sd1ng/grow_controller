@@ -1,4 +1,4 @@
-# Sensor-ESP32 Pro — GPIO-Belegung (ohne lokales Display)
+# Sensor-ESP32 Pro — GPIO-Belegung (optionales externes OLED)
 
 **Firmware:** `firmware/Sensor/Sensor.ino`. Diese Liste beschreibt die GPIO-Zuordnung im Firmwarestand; die Reihenfolge der physischen Kontakte des neu vorgesehenen Pro-Boards ist nicht verifiziert. Die vorher dokumentierten Kontaktpositionen bezogen sich auf ein anderes Board und gelten hier nicht als Anschlussplan.
 
@@ -19,7 +19,7 @@
 | Pumpen-Wartungstaster | 19 |
 | Buzzer (reserviert/deaktiviert) | 5 |
 
-**ADS1115:** Adresse 0x48, A0 = pH, A1 = TDS/EC. ADS1115 und eine optionale MLX90640 verwenden GPIO21/22, nicht das lokale Display.
+**ADS1115:** Adresse 0x48, A0 = pH, A1 = TDS/EC. ADS1115, optionales externes SSD1306-OLED (0x3C) und eine optionale MLX90640 (0x33) teilen GPIO21/22.
 
 **DS18B20:** 1-Wire auf GPIO23. Für die Wassertemperatur ist ein wasserdichter Sensor vorgesehen. Der Pull-up liegt zwischen DATA und 3,3 V.
 
@@ -323,14 +323,64 @@ teiler** auf dem Sensorträger. Optionale I²C-Pull-ups bleiben bis
 zur Prüfung der Breakouts unbestückt; vor Fertigung sind noch
 Footprint-Abgleich und KiCad-DRC erforderlich.
 
-Das Sensor-Board hat **kein lokales Display**. Die Messwerte erscheinen im seriellen Monitor und über die Server-API auf dem separaten LVGL-Remote.
+Das Sensor-Board hat kein integriertes Display. Ein optionales externes OLED am vorhandenen I²C-Bus stellt die lokalen Messwerte dar. Die serielle Ausgabe und die Server-API für den LVGL-Remote bleiben unverändert.
 
 Versorgung und Masse sowie physische Pinpositionen sind anhand des tatsächlich verbauten Pro-Boards zu verifizieren. Keine Netzspannungs-/SSR-Lastverkabelung am Sensorcontroller.
+
+## Externes OLED am provisorischen Aufbau mit zwei Terminal-Adaptern
+
+Wiederherstellung der SSD1306-Ansteuerung aus dem vor der Entfernung liegenden
+Sensor-Firmwarestand (Entfernungscommit `3a543cd92e2c338ac738447acee015e1ae51b077`).
+Legacy-Konfiguration: **SSD1306 I²C, 128×64 Pixel, 0x3C**, ohne Reset-Pin.
+Eine abweichende SSD1306-Adresse 0x3D kann über `GROW_OLED_ADDR` gesetzt
+werden. Vier Anschlüsse allein bestätigen weder Chip noch Displayauflösung.
+Die tatsächliche Modulkompatibilität und 3,3-V-taugliche Versorgung sind
+vor der Inbetriebnahme zu bestätigen.
+
+Der Nutzer hat die OLED-Pinfolge **VCC, GND, SCL, SDA** bestätigt.
+T1 ist der Adapter mit ESP32, T2 der Adapter ohne ESP32 mit ADS1115.
+Der Vorschlag gilt ausschließlich für diesen Übergangsaufbau; die bestellte
+Sensorplatine und deren Anschlusszählung bleiben unverändert.
+
+### Einsteckposition und Unterseitenbrücken auf T2
+
+OLED in die untere freie Buchsenleiste, beginnend am mit 3V3 beschrifteten
+Ende. Die vier Kontakte müssen in folgender Reihenfolge aufliegen:
+
+| OLED-Pin | Freier T2-Kontakt (Aufdruck) | Brücke auf T2-Unterseite | Netz |
+| --- | --- | --- | --- |
+| VCC | 3V3 | 3V3 ↔ D13 | 3,3 V (ADS VDD) |
+| GND | GND (unten) | GND unten ↔ D12 | gemeinsame Masse (ADS GND) |
+| SCL | D15 | D15 ↔ D14 | GPIO22 / ADS SCL |
+| SDA | D2 | D2 ↔ D27 | GPIO21 / ADS SDA |
+
+Die GPIO-Aufdrucke am leeren T2 sind reine Klemmenbezeichnungen.
+Die vorhandenen Leitungen zwischen T1 und T2 sowie der pH-Spannungsteiler,
+EC-Anschluss, DS18B20-Pull-up und ADDR-Brücke bleiben unverändert.
+Ist der OLED-Stiftleistenabstand oder die mechanische Orientierung nicht
+passend, das OLED separat befestigen und die vier Signale per Schraubklemme
+nach derselben Netzzuordnung anschließen.
+
+Spannungsfrei Buchse↔Klemme und Brücken auf Durchgang sowie Kurzschlüsse
+zwischen 3,3 V und GND prüfen; bei USB-Versorgung muss am OLED VCC 3,3 V
+anliegen. Keine 5-V-I²C-Pull-ups am ESP32-Bus. Vorhandene Pull-ups nicht
+ungeprüft parallel ergänzen. ADS1115 bleibt auf 0x48, BH1750 auf dem
+separaten GPIO13/14-Bus. Das OLED-Initialisieren reinitialisiert Wire nicht.
+
+### Funktionstest
+
+- Serieller Monitor 115200 Baud: OLED gefunden (0x3C), ADS1115 weiterhin 0x48.
+- pH, EC und DS18B20-Wassertemperatur gleichzeitig sichtbar; ungültige Werte
+  als `--` statt Ersatzmesswert. EC in mS/cm. pH-Alarm und Phasenstatus bleiben sichtbar.
+- OLED-Aktualisierung ca. jede Sekunde; während ADC-Kalibrierung pausiert.
+- Start ohne OLED: Sensor/Telemetrie weiterhin funktionsfähig.
+- Keine Änderung an pH-/EC-Kalibrierung, GPIOs, NVS, Remote oder C3.
 
 ## Verifizierung
 
 - [x] Software-GPIOs und Sensorzuordnungen geprüft
-- [x] Alte lokale Display-Ansteuerung aus Sensor-Firmware entfernt
+- [x] Alte SSD1306-Ansteuerung für ein optionales externes OLED wiederhergestellt
+- [ ] Externes OLED am realen Terminal-Adapter geprüft
 - [ ] Reale Pinpositionen des Pro-Boards geprüft
 - [ ] Arduino-Kompilierung erfolgreich
 - [ ] Serieller Messwerttest und LVGL-Remote-Test an realer Hardware erfolgreich
