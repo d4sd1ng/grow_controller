@@ -95,13 +95,23 @@ class FirmwareContractTests(unittest.TestCase):
         self.assertIn("reading[\"extras\"][\"level_liters\"]", self.remote)
         self.assertIn("Tank: Füllstandssensor nicht verfügbar", self.remote)
 
-    def test_headless_sensor_and_visible_readings(self):
-        # Sensor board has no OLED; I2C must still serve ADS1115 and BH1750.
-        for removed in ("Adafruit_GFX.h", "Adafruit_SSD1306.h",
-                        "SSD1306_", "OLED_ADDR", "OLED_REFRESH_MS",
-                        "oledOk", "drawOled(", "display.begin("):
-            with self.subTest(removed=removed):
-                self.assertNotIn(removed, self.sensor)
+    def test_optional_local_oled_and_visible_readings(self):
+        # OLED shares the existing ADS bus; missing OLED must not stop sensing.
+        self.assertIn("#include <Adafruit_SSD1306.h>", self.sensor)
+        self.assertIn("#define GROW_OLED_ADDR 0x3C", self.sensor)
+        self.assertIn("Adafruit_SSD1306 display(128, 64, &Wire, OLED_RESET, 100000UL, 100000UL)", self.sensor)
+        self.assertIn("if (!i2cResponds(Wire, OLED_ADDR))", self.sensor)
+        self.assertIn("display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR, false, false)", self.sensor)
+        self.assertIn("if (!oledOk) return;", self.sensor)
+        self.assertIn("setupOled();", self.sensor)
+        self.assertIn("drawOled();", self.sensor)
+        self.assertIn("oledOk && !calibrationActive() && now - lastOledRefresh >= OLED_REFRESH_MS", self.sensor)
+        draw = self.sensor.split("static void drawOled() {", 1)[1].split("/* ---------- Setup / Loop ---------- */", 1)[0]
+        self.assertIn('display.printf("%.1fC", sensors.waterTempC)', draw)
+        self.assertIn('display.printf("%.2f", sensors.ph)', draw)
+        self.assertIn('display.printf("%.2f", sensors.ec)', draw)
+        self.assertIn('F("STOPP")', draw)
+        self.assertIn("PhAlarm::Fault", draw)
         self.assertIn("Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, 100000)", self.sensor)
         self.assertIn("ads.begin(0x48, &Wire)", self.sensor)
         self.assertIn("bhWire.begin(PIN_BH_SDA, PIN_BH_SCL, 50000)", self.sensor)
