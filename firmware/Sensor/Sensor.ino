@@ -1,7 +1,7 @@
 /**
- * Grow Controller: ESP32-Pro-Sensorcontroller ohne lokales Display.
+ * Grow Controller: ESP32-Pro-Sensorcontroller mit optionalem externen I2C-OLED.
  *
- * - 3x DHT22, DS18B20 (D23), ADS1115 (D21/D22), BH1750 (D13/D14)
+ * - 3x DHT22, DS18B20 (D23), ADS1115 + optionales OLED (D21/D22), BH1750 (D13/D14)
  * - Kamera MLX90640 (optional) am Sensor-I2C D21/D22 (0x33)
  * - HTTP-API fuer CYD/Raspberry Pi, Telemetrie und pH-Alarm
  * - Zweites Geraet: ESP32-C3 SuperMini als eigenstaendiger Leistungscontroller.
@@ -23,6 +23,8 @@
 #include "air_fusion.h"
 #include "calibration_capture.h"
 #include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 #include <Adafruit_ADS1X15.h>
 #include <DHT.h>
 #include <OneWire.h>
@@ -103,6 +105,7 @@ static constexpr int PIN_BH_SCL = 14;
 
 /* ---------- Intervale ---------- */
 static constexpr unsigned long SENSOR_READ_MS = 2000;
+static constexpr unsigned long OLED_REFRESH_MS = 1000;
 static constexpr unsigned long TELEMETRY_INTERVAL_MS = 10000;
 static constexpr unsigned long WIFI_RECONNECT_MS = 5000;
 
@@ -161,6 +164,17 @@ static void loadPhCalibration() {
 
 /* ---------- I2C: ADS1115 und optionale MLX90640 auf GPIO21/22 ---------- */
 Adafruit_ADS1115 ads;
+
+// Wiederhergestelltes externes SSD1306 (128x64), ohne Reset-Leitung.
+// Die Adresse kann bei einem entsprechend bestaetigten Modul angepasst werden.
+#ifndef GROW_OLED_ADDR
+#define GROW_OLED_ADDR 0x3C
+#endif
+static constexpr uint8_t OLED_ADDR = GROW_OLED_ADDR;
+static_assert(OLED_ADDR == 0x3C || OLED_ADDR == 0x3D, "SSD1306 I2C address must be 0x3C/0x3D");
+static constexpr int OLED_RESET = -1;
+Adafruit_SSD1306 display(128, 64, &Wire, OLED_RESET, 100000UL, 100000UL);
+static bool oledOk = false;
 
 /* ADS1115 auf Wire D21/D22, BH1750 separat auf zweitem I2C-Controller D13/D14 */
 TwoWire bhWire = TwoWire(1);
@@ -1014,6 +1028,7 @@ const char *LOCAL_HEADER_KEYS[] = {"X-Telemetry-Key"};
 
 /* ---------- Timing ---------- */
 unsigned long lastSensorRead = 0;
+unsigned long lastOledRefresh = 0;
 unsigned long lastTelemetry = 0;
 unsigned long lastWifiReconnect = 0;
 bool sensorMdnsStarted = false;
@@ -2528,6 +2543,84 @@ static void sendPhTestAlertEvent() {
   }
 }
 
+/* ---------- Externes OLED (aus altem Sensor-Sketch wiederhergestellt) ---------- */
+
+static void setupOled() {
+  // Ohne Display weder Initialisierungsversuch noch laufende Display-Transfers.
+  // Wire wurde bereits mit D21/D22 initialisiert; OLED darf den Bus nicht neu starten.
+  if (!i2cResponds(Wire, OLED_ADDR)) {
+    Serial.printf("OLED nicht gefunden: 0x%02X auf D21/D22\n", OLED_ADDR);
+    return;
+  }
+  oledOk = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR, false, false);
+  if (!oledOk) {
+    Serial.println(F("OLED Initialisierung fehlgeschlagen; Sensorbetrieb ohne OLED."));
+    return;
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 24);
+  display.print(F("Grow Sensor V4"));
+  display.display();
+  Serial.printf("OLED gefunden: 0x%02X auf D21/D22\n", OLED_ADDR);
+}
+
+static void drawOled() {
+  if (!oledOk) return;
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextWrap(false);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setCursor(0, 0);
+  if (cycleStopped) display.print(F("STOPP"));
+  else display.print(growPhase == GrowPhase::Wuchs ? F("WUCHS") : F("BLUETE"));
+  if (growWeek) display.printf(" W%u", growWeek);
+  else display.print(F(" W?"));
+  if (!phaseProfile().configured) display.print(F(" !"));
+
+  // Die drei Wasserwerte bleiben gleichzeitig sichtbar. Optionale Luft-/Licht-
+  // information nutzt nur Zeile 2; fehlende Zusatzsensoren sind kein OLED-Fehler.
+  display.setCursor(0, 12);
+  const uint8_t infoPage = (millis() / 5000UL) % 3UL;
+  if (infoPage == 1 && bh1750Present) {
+    display.printf("%lu lx ~%.0f lm",
+                   static_cast<unsigned long>(sensors.lux),
+                   estimatedAreaLumens(static_cast<float>(sensors.lux)));
+  } else if (infoPage == 2 && isfinite(sensors.vpd)) {
+    display.printf("VPD %.2f kPa", sensors.vpd);
+    if (!sensors.vpdFromCamera) display.print(F(" -2C"));
+  } else if (sensors.air.ok) {
+    display.printf("T %.1fC RH %.0f%%", sensors.air.tempC, sensors.air.rh);
+  } else {
+    display.print(sensors.adsOk ? F("ADS1115 OK") : F("ADS1115 FEHLT"));
+  }
+
+  display.setCursor(0, 24);
+  display.print(F("H2O "));
+  if (isfinite(sensors.waterTempC)) display.printf("%.1fC", sensors.waterTempC);
+  else display.print(F("--"));
+
+  display.setCursor(0, 36);
+  display.print("pH ");
+  if (!isfinite(sensors.ph)) display.print("--");
+  else display.printf("%.2f", sensors.ph);
+  display.print(" EC ");
+  if (!isfinite(sensors.ec)) display.print("--");
+  else display.printf("%.2f", sensors.ec);
+
+  display.setCursor(0, 50);
+  const PhAlarm shown = phTestActive ? phTestAlarm : phAlarm;
+  if (phTestActive) display.print("TEST ");
+  if (shown == PhAlarm::Low) display.print("ALARM pH <5.5");
+  else if (shown == PhAlarm::High) display.print("ALARM pH >6.2");
+  else if (shown == PhAlarm::Fault) display.print("pH SENSORFEHLER");
+  else display.print("pH OK 5.5-6.2");
+
+  display.display();
+}
+
 /* ---------- Setup / Loop ---------- */
 
 void setup() {
@@ -2559,6 +2652,7 @@ void setup() {
 
   scanI2CAndBind();
   setupMlx90640();
+  setupOled();
 
   dht1.begin();
   dht2.begin();
@@ -2593,6 +2687,8 @@ void setup() {
   autoControl();
   applyActuators();
   setupLocalApi();
+  drawOled();
+  lastOledRefresh = millis();
 }
 
 void loop() {
@@ -2637,6 +2733,12 @@ void loop() {
 
   autoControl();
   applyActuators();
+
+  // Kein OLED-Transfer waehrend exklusiver ADC-Kalibrierung.
+  if (oledOk && !calibrationActive() && now - lastOledRefresh >= OLED_REFRESH_MS) {
+    lastOledRefresh = now;
+    drawOled();
+  }
 
   if (!calibrationActive() && now - lastTelemetry >= TELEMETRY_INTERVAL_MS) {
     lastTelemetry = now;
