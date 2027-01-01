@@ -4,7 +4,7 @@ Stand: 15.11.2026. **Drei Betriebs-Firmwares plus ein eigenstaendiger Kalibrier-
 
 | Rolle | Firmware | Board | Status |
 | --- | --- | --- | --- |
-| Sensor | `firmware/Sensor/Sensor.ino` | ESP32-Pro-Controller ohne lokales Display, mit ADS1115, DHT22 und DS18B20 | Serielle Live-Messwerte im Korrektur-Branch; Hardwaretest offen |
+| Sensor | `firmware/Sensor/Sensor.ino` | ESP32-Pro-Controller mit optionalem externen SSD1306-OLED, ADS1115, DHT22 und DS18B20 | Serielle Live-Messwerte im Korrektur-Branch; Hardwaretest offen |
 | Remote | `firmware/Remote/Remote.ino` | CYD ESP32-2432S028R mit LVGL 8.4 / TFT_eSPI | Neu strukturierte 320×240-Querformatoberfläche, Hardwaretest offen |
 | C3 | `firmware/C3/C3.ino` | ESP32-C3 SuperMini + PCA9685 | Hardwareausgänge gesperrt, fünf Dosierkanäle, Hardwaretest offen |
 | Kalibrierung (temporär) | `firmware/ph_calibration_tool/ph_calibration_tool.ino` | Das gleiche Sensor-ESP32 mit ADS1115 und DS18B20 | Ursprünglicher Sketch aus `hardware-v2-firmware` angepasst; Kompilierung/Hardwaretest offen |
@@ -15,7 +15,7 @@ Stand: 15.11.2026. **Drei Betriebs-Firmwares plus ein eigenstaendiger Kalibrier-
 
 ## Wiederherstellung Sensor
 
-`Sensor.ino` wurde aus dem letzten erhaltenen umfangreichen Sensor-Entwicklungsstand des geschlossenen, nicht gemergten PR #1 (Commit `48e2677dc9094118a16ebd9a58c9afefb57a5f9e`) wiederhergestellt, statt den veralteten Stand von `main` zu verwenden. Enthalten sind drei DHT22 (GPIO25/26/27), DS18B20 (GPIO23), ADS1115 (A0 pH / A1 TDS; I²C GPIO21/22), optionaler BH1750 (GPIO13/14), pH-/EC-Kalibrierbehandlung, Phasentaster GPIO16 und Wartungstaster GPIO19. Die lokale OLED-Ansteuerung wurde aus der Sensor-Firmware entfernt; Live-Messwerte werden alle 2 Sekunden im seriellen Monitor ausgegeben. Der separate LVGL-Remote zeigt die Messwerte über die Server-API an. Die lokale API auf Port 8081 bietet `/api/local/summary`, `/api/local/actuators` und weitere Funktionen. **Der Stand ist rekonstruiert, nicht auf realer Hardware als identisch mit der zuletzt installierten Firmware bestätigt.** Lokale, nicht in Git gespeicherte Änderungen und Kalibrierwerte lassen sich nicht aus GitHub rekonstruieren.
+`Sensor.ino` wurde aus dem letzten erhaltenen umfangreichen Sensor-Entwicklungsstand des geschlossenen, nicht gemergten PR #1 (Commit `48e2677dc9094118a16ebd9a58c9afefb57a5f9e`) wiederhergestellt, statt den veralteten Stand von `main` zu verwenden. Enthalten sind drei DHT22 (GPIO25/26/27), DS18B20 (GPIO23), ADS1115 (A0 pH / A1 TDS; I²C GPIO21/22), optionaler BH1750 (GPIO13/14), pH-/EC-Kalibrierbehandlung, Phasentaster GPIO16 und Wartungstaster GPIO19. Die zuvor entfernte lokale SSD1306-OLED-Ansteuerung wurde für ein optionales externes 128×64-I²C-Modul (0x3C) wiederhergestellt. pH, EC und Wassertemperatur sind gleichzeitig sichtbar. Der Sensorbetrieb ohne OLED bleibt möglich; Anschluss und Brücken für den Terminal-Adapter stehen in [Sensor/PINOUT.md](Sensor/PINOUT.md#externes-oled-am-provisorischen-aufbau-mit-zwei-terminal-adaptern). Live-Messwerte werden weiterhin alle 2 Sekunden im seriellen Monitor ausgegeben. Der separate LVGL-Remote zeigt die Messwerte über die Server-API an. Die lokale API auf Port 8081 bietet `/api/local/summary`, `/api/local/actuators` und weitere Funktionen. **Der Stand ist rekonstruiert, nicht auf realer Hardware als identisch mit der zuletzt installierten Firmware bestätigt.** Lokale, nicht in Git gespeicherte Änderungen und Kalibrierwerte lassen sich nicht aus GitHub rekonstruieren.
 
 ## Remote
 

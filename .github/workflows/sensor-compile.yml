@@ -1,11 +1,8 @@
 name: Sensor ESP32 Compile
 on:
-  pull_request:
-    paths:
-      - "firmware/Sensor/**"
-      - ".github/workflows/sensor-compile.yml"
+  # The public repository must not send fork PR code to the VPS runner.
   push:
-    branches: [main]
+    branches: [main, "feature/**", "fix/**"]
     paths:
       - "firmware/Sensor/**"
       - ".github/workflows/sensor-compile.yml"
@@ -13,27 +10,41 @@ on:
 
 jobs:
   sensor-esp32:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, vps]
+    permissions:
+      contents: read
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v2
       - name: Install ESP32 core 3.3.12
         run: |
-          arduino-cli config init --overwrite --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32@3.3.12
+          # Isolate Arduino CLI state from the VPS user's normal configuration.
+          mkdir -p "$RUNNER_TEMP/grow-sensor-arduino"
+          cat > "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" <<EOF
+          board_manager:
+            additional_urls:
+              - https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          directories:
+            data: "$RUNNER_TEMP/grow-sensor-arduino/data"
+            downloads: "$RUNNER_TEMP/grow-sensor-arduino/downloads"
+            user: "$RUNNER_TEMP/grow-sensor-arduino/user"
+          EOF
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" core update-index
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" core install esp32:esp32@3.3.12
       - name: Install sensor libraries
         run: |
-          arduino-cli lib update-index
-          arduino-cli lib install "ArduinoJson@7.4.3"
-          arduino-cli lib install "Adafruit GFX Library"
-          arduino-cli lib install "Adafruit SSD1306"
-          arduino-cli lib install "Adafruit ADS1X15"
-          arduino-cli lib install "DHT sensor library"
-          arduino-cli lib install "OneWire"
-          arduino-cli lib install "DallasTemperature"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib update-index
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "ArduinoJson@7.4.3"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "Adafruit GFX Library"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "Adafruit SSD1306"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "Adafruit ADS1X15"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "DHT sensor library"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "OneWire"
+          arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" lib install "DallasTemperature"
       - name: Generate dummy build-only device secrets
         run: |
           cat > firmware/Sensor/device_secrets.h <<'EOF'
@@ -48,4 +59,4 @@ jobs:
           const bool SERVER_TLS_INSECURE = false;
           EOF
       - name: Compile Sensor for ESP32-WROOM
-        run: arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all firmware/Sensor
+        run: arduino-cli --config-file "$RUNNER_TEMP/grow-sensor-arduino/arduino-cli.yaml" compile --fqbn esp32:esp32:esp32 --warnings all firmware/Sensor
