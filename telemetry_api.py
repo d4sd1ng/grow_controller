@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import time
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import Body, FastAPI, Header, HTTPException, Query, Request
@@ -108,6 +108,16 @@ def post_telemetry(
         merged = normalize_ingest_payload(body)
     except TypeError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+    # Do not let a sender assign provenance or overwrite server receipt time.
+    merged.pop("timestamp", None)
+    merged["received_at_utc"] = datetime.now(timezone.utc).isoformat()
+    device = merged.get("device_info")
+    merged["ingest_source"] = (
+        "sensor_esp32_authenticated"
+        if _configured_api_key() and isinstance(device, dict)
+        and device.get("device_id") == "grow_sensor_01"
+        else "api_unverified"
+    )
     get_dm().add_data_point(merged)
     return {"ok": True}
 
@@ -142,8 +152,8 @@ def get_telemetry_series(
     points = get_dm().get_telemetry_series(start=start, end=end, max_points=max_points)
     return {
         "ok": True,
-        "start": start.isoformat(timespec="seconds"),
-        "end": end.isoformat(timespec="seconds"),
+        "start": start.astimezone().isoformat(timespec="seconds"),
+        "end": end.astimezone().isoformat(timespec="seconds"),
         "count": len(points),
         "points": points,
     }
@@ -339,7 +349,9 @@ def get_ml_status(
     return {
         "ok": True,
         "trained": ml.is_trained,
-        "model_path": str(ml.model_path),
+        "model_version": ml.MODEL_VERSION,
+        "validation": ml.validation,
+        "advisory_only": True,
     }
 
 
@@ -357,14 +369,45 @@ def train_ml_model(
     start = end - timedelta(days=7)
     hist = dm.get_historical_data(start, end)
     
-    if hist.empty or len(hist) < 10:
+    if hist.empty or len(hist) < 100:
         raise HTTPException(status_code=400, detail=f"Not enough data: {len(hist)} rows")
     
-    X, y = prepare_data(hist)
-    score = ml.train(X, y)
-    ml.save_model()
+    try:
+        X, y = prepare_data(hist)
+        score = ml.train(X, y)
+        ml.save_model()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     
-    return {"ok": True, "r_squared": score, "samples": len(hist)}
+    return {"ok": True, "r_squared": score, "samples": len(X), "validation": ml.validation}
+
+
+@app.get("/api/v1/ml/forecast")
+def get_ml_forecast(
+    x_telemetry_key: str | None = Header(default=None, alias="X-Telemetry-Key"),
+) -> dict[str, Any]:
+    from ml_controller import MLController
+    _require_api_key(x_telemetry_key)
+    ml = MLController()
+    result = {"ok": True, "trained": ml.is_trained, "validation": ml.validation,
+              "advisory_only": True, "forecast": None}
+    if not ml.is_trained:
+        return {**result, "reason": "model_not_validated"}
+    row = get_dm().get_latest_reading() or {}
+    extras = row.get("extras") or {}
+    try:
+        received = datetime.fromisoformat(extras["received_at_utc"])
+        age = (datetime.now(timezone.utc) - received).total_seconds()
+        if (extras.get("ingest_source") != "sensor_esp32_authenticated"
+                or not 0 <= age <= 30 or extras.get("calibration_active")
+                or not extras.get("air_valid_sensor_count")
+                or extras.get("device_info", {}).get("actuator_controller") != "esp32_c3_online"):
+            raise ValueError("unverified_or_stale_reading")
+        result["forecast"] = ml.forecast({**row, "observed_relays": extras.get("observed_relays", {})})
+        result["received_at"] = extras["received_at_utc"]
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        return {**result, "reason": str(exc)}
+    return result
 
 
 @app.post("/api/v1/ml/predict")
@@ -381,12 +424,18 @@ def ml_predict(
         raise HTTPException(status_code=400, detail="Model not trained")
     
     growth_stage = body.get("growth_stage", "early_grow")
-    vpd_recommendation = ml.predict_optimal_vpd_conditions(body, growth_stage)
+    try:
+        vpd_recommendation = ml.predict_optimal_vpd_conditions(body, growth_stage)
+        forecast = ml.forecast(body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     anomalies = ml.detect_anomalies(body)
     
     return {
         "ok": True,
         "vpd_recommendation": vpd_recommendation,
+        "forecast": forecast,
+        "advisory_only": True,
         "anomalies": anomalies,
     }
 
@@ -452,3 +501,4 @@ def register_device(
     )
     
     return {"ok": True, "device_id": device_id}
+
