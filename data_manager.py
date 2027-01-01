@@ -146,6 +146,16 @@ class DataManager:
             elif "vpd" not in extras and "air_temperature" in point and "humidity" in point:
                 point["vpd"] = calculate_vpd(point["air_temperature"], point["humidity"])
                 point["vpd_source"] = "server_estimate_leaf_minus_2c"
+            low, high = extras.get("vpd_target_min_kpa"), extras.get("vpd_target_max_kpa")
+            if (point["source"] == "sensor_esp32_authenticated"
+                    and point.get("vpd_source") in ("verified_infrared_leaf", "leaf_air_minus_2c")
+                    and "vpd" in point and not extras.get("calibration_active")
+                    and isinstance(low, (int, float)) and isinstance(high, (int, float))
+                    and math.isfinite(low) and math.isfinite(high) and 0 <= low <= high <= 10):
+                point["vpd_target_samples"] = 1
+                point["vpd_target_hits"] = int(low <= point["vpd"] <= high)
+            else:
+                point["vpd_target_samples"] = point["vpd_target_hits"] = 0
             if isinstance(extras.get("observed_relays"), dict):
                 point["observed_relays"] = extras["observed_relays"]
             out.append(point)
@@ -156,6 +166,8 @@ class DataManager:
                 rows = out[i * len(out) // cap:(i + 1) * len(out) // cap]
                 point = dict(rows[-1])
                 point["sample_count"] = len(rows)
+                point["vpd_target_samples"] = sum(r["vpd_target_samples"] for r in rows)
+                point["vpd_target_hits"] = sum(r["vpd_target_hits"] for r in rows)
                 sources = {r["source"] for r in rows}
                 point["source"] = next(iter(sources)) if len(sources) == 1 else "mixed"
                 point["bucket_start"] = rows[0]["ts"]

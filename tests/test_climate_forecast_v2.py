@@ -38,6 +38,17 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(len(points), 10)
         self.assertEqual(max(p["ranges"]["water_temperature"]["max"] for p in points), 40.)
 
+    def test_target_band_counts_exclude_legacy(self):
+        dm = DataManager(":memory:")
+        stamp = datetime.now().replace(microsecond=0)
+        for i in range(25):
+            dm.add_data_point({"timestamp": stamp+timedelta(seconds=i), "vpd": .7 if i % 2 == 0 else 1.1,
+                "vpd_source": "leaf_air_minus_2c", "vpd_target_min_kpa": .4, "vpd_target_max_kpa": .8,
+                "ingest_source": "sensor_esp32_authenticated" if i < 20 else "legacy_unknown"})
+        points = dm.get_telemetry_series(start=stamp, end=stamp+timedelta(minutes=1), max_points=10)
+        self.assertEqual(sum(p["vpd_target_samples"] for p in points), 20)
+        self.assertEqual(sum(p["vpd_target_hits"] for p in points), 10)
+
     def test_invalid_sensor_and_relay(self):
         data = normalize_ingest_payload({"ph": float("nan"), "ec": float("inf"),
             "humidity": True, "relays": {"heater": "false", "water_pump": False}})
