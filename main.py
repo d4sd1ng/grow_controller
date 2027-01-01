@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, date
 import time
 import logging
 from typing import Any
+from pathlib import Path
 import plotly.graph_objects as go
 import hashlib
 
@@ -212,7 +213,7 @@ if 'schedule_manager' not in st.session_state:
 
 # Initialize ML controller once per session
 if 'ml_controller' not in st.session_state:
-    st.session_state.ml_controller = MLController()
+    st.session_state.ml_controller = MLController(model_path=Path(__file__).parent / "data" / "simulation_model_disabled.joblib")
 
 # Initialize multi-device manager
 if 'device_manager' not in st.session_state:
@@ -224,7 +225,8 @@ exhaust_vent = st.session_state.gpio_devices['exhaust_vent']
 water_pump = st.session_state.gpio_devices['water_pump']
 
 iot_sensor = IoTSensor()
-data_manager = DataManager()
+data_manager = DataManager(db_path=Path(__file__).parent / "data" / "grow_simulation.db")
+st.warning("SIMULATION ONLY — no production telemetry or control writes.")
 esp32_controller = ESP32Controller()
 
 def control_grow_room_equipment(current_data, target_air_temp, target_humidity, target_ec):
@@ -591,77 +593,7 @@ def update_real_time_data():
 
     # ML Grow Optimization (VPD + EC + pH)
     st.markdown("<h2 class='medium-font'>🎯 ML Grow Optimization</h2>", unsafe_allow_html=True)
-    if ml_ctrl.is_trained:
-        st.markdown("<p class='small-font'>✅ ML model trained - Complete grow optimization active</p>", unsafe_allow_html=True)
-        
-        # Get comprehensive ML recommendations
-        ml_grow = ml_ctrl.predict_optimal_grow_conditions(current_data, growth_stage_key)
-        
-        if ml_grow:
-            # Row 1: VPD
-            st.markdown("<p class='small-font'><b>VPD Optimization</b></p>", unsafe_allow_html=True)
-            vpd_col1, vpd_col2, vpd_col3 = st.columns(3)
-            
-            with vpd_col1:
-                current_temp = current_data['air_temperature']
-                suggested_temp = ml_grow.get('suggested_temperature', current_temp)
-                st.markdown(f"<p class='small-font'>🌡️ Temp: {suggested_temp}°C</p>", unsafe_allow_html=True)
-                if abs(suggested_temp - current_temp) > 0.5:
-                    st.markdown(f"<p class='small-font' style='color:orange;'>Current: {current_temp}°C</p>", unsafe_allow_html=True)
-            
-            with vpd_col2:
-                current_hum = current_data['humidity']
-                suggested_hum = ml_grow.get('suggested_humidity', current_hum)
-                st.markdown(f"<p class='small-font'>💧 Humidity: {suggested_hum}%</p>", unsafe_allow_html=True)
-                if abs(suggested_hum - current_hum) > 2:
-                    st.markdown(f"<p class='small-font' style='color:orange;'>Current: {current_hum}%</p>", unsafe_allow_html=True)
-            
-            with vpd_col3:
-                predicted_vpd = ml_grow.get('predicted_vpd', current_vpd)
-                target_vpd = ml_grow.get('vpd_optimal', 1.0)
-                st.markdown(f"<p class='small-font'>📊 VPD: {predicted_vpd} kPa (Target: {target_vpd})</p>", unsafe_allow_html=True)
-            
-            # Row 2: EC & pH with alerts
-            st.markdown("<p class='small-font'><b>Nutrient Optimization</b></p>", unsafe_allow_html=True)
-            nutrient_col1, nutrient_col2, nutrient_col3 = st.columns(3)
-            
-            with nutrient_col1:
-                current_ec = current_data['ec']
-                suggested_ec = ml_grow.get('suggested_ec', current_ec)
-                ec_action = ml_grow.get('ec_action', 'maintain')
-                ec_icon = "✅" if ec_action == "maintain" else ("⬆️" if ec_action == "increase" else "⬇️")
-                st.markdown(f"<p class='small-font'>{ec_icon} EC: {suggested_ec} mS/cm</p>", unsafe_allow_html=True)
-                if abs(suggested_ec - current_ec) > 0.1:
-                    st.markdown(f"<p class='small-font' style='color:orange;'>Current: {current_ec} mS/cm</p>", unsafe_allow_html=True)
-                    st.markdown(f"<p class='small-font' style='color:red;'>Action: {ec_action}</p>", unsafe_allow_html=True)
-            
-            with nutrient_col2:
-                current_ph = current_data['ph']
-                suggested_ph = ml_grow.get('suggested_ph', current_ph)
-                ph_action = ml_grow.get('ph_action', 'maintain')
-                ph_icon = "✅" if ph_action == "maintain" else ("⬆️" if ph_action == "increase" else "⬇️")
-                st.markdown(f"<p class='small-font'>{ph_icon} pH: {suggested_ph}</p>", unsafe_allow_html=True)
-                if abs(suggested_ph - current_ph) > 0.1:
-                    st.markdown(f"<p class='small-font' style='color:orange;'>Current: {current_ph}</p>", unsafe_allow_html=True)
-                    st.markdown(f"<p class='small-font' style='color:red;'>Action: {ph_action}</p>", unsafe_allow_html=True)
-            
-            with nutrient_col3:
-                adj_time = ml_grow.get('optimal_adjustment_time', '08:00')
-                st.markdown(f"<p class='small-font'>⏰ Best time: {adj_time}</p>", unsafe_allow_html=True)
-                
-                # Show adjustment alerts
-                if ml_grow.get('ec_adjustment_needed') or ml_grow.get('ph_adjustment_needed'):
-                    alerts = []
-                    if ml_grow.get('ec_adjustment_needed'):
-                        alerts.append(f"EC {ml_grow.get('ec_action')}")
-                    if ml_grow.get('ph_adjustment_needed'):
-                        alerts.append(f"pH {ml_grow.get('ph_action')}")
-                    st.markdown(f"<p class='small-font' style='color:orange;'>⚠️ {', '.join(alerts)}</p>", unsafe_allow_html=True)
-    else:
-        st.markdown("<p class='small-font'>⏳ ML model not trained yet (needs 10+ data points)</p>", unsafe_allow_html=True)
-        st.markdown("<p class='small-font'>💡 Train on historical data to get VPD + EC + pH optimization</p>", unsafe_allow_html=True)
-        if st.button("Train ML Model on Grow Data"):
-            train_ml_model()
+    st.info("Production climate forecasts are available via the telemetry API; simulated readings are excluded from training.")
 
     log_row = {**current_data, **_equipment_for_log()}
     _maybe_log_dashboard_telemetry_row(log_row)
@@ -748,47 +680,6 @@ def toggle_water_pump():
     data_manager.set_control_targets_partial({"water_pump": new_on}, switch_to_manual=True)
     logger.info(f"Water Pump set to {'ON' if new_on else 'OFF'} (manual)")
 
-def train_ml_model():
-    """Train ML model on historical grow data (VPD + EC + pH)."""
-    ml_ctrl = st.session_state.ml_controller
-    try:
-        end_time = datetime.now()
-        start_time = end_time - timedelta(days=7)
-        historical_data = data_manager.get_historical_data(start_time, end_time)
-        
-        if historical_data.empty or len(historical_data) < 10:
-            st.error(f"Not enough data for training (need 10+, have {len(historical_data)})")
-            return
-        
-        # Features: all sensor values
-        X = historical_data[['air_temperature', 'humidity', 'water_temperature', 'ec', 'ph']]
-        
-        # Targets: optimal conditions
-        from vpd_calculator import calculate_target_humidity
-        
-        y_data = []
-        for _, row in historical_data.iterrows():
-            current_temp = row['air_temperature']
-            current_ec = row.get('ec', 1.5)
-            current_ph = row.get('ph', 6.5)
-            
-            y_data.append({
-                'optimal_temp': current_temp,  # Learn stable temp
-                'optimal_humidity': calculate_target_humidity(current_temp, growth_stage_key),
-                'optimal_ec': current_ec,  # Learn EC patterns
-                'optimal_ph': current_ph,  # Learn pH patterns
-            })
-        y = pd.DataFrame(y_data)
-        
-        score = ml_ctrl.train(X, y)
-        ml_ctrl.save_model()
-        st.success(f"✅ ML model trained on complete grow data! R-squared: {score:.4f}")
-        st.info("💡 Model now suggests optimal VPD + EC + pH adjustments")
-        st.rerun()
-    except Exception as e:
-        st.error(f"Training failed: {e}")
-        logger.exception("ML training failed")
-
 st.sidebar.markdown("<h3 class='medium-font'>Sensor Calibration</h3>", unsafe_allow_html=True)
 if st.sidebar.button("Calibrate pH Sensor"):
     st.sidebar.info("pH sensor calibration initiated. Follow the instructions on the device.")
@@ -802,3 +693,4 @@ if __name__ == "__main__":
 
     st.markdown("---")
     st.markdown("<p class='small-font'>© 2024 Growroom Control System. All rights reserved.</p>", unsafe_allow_html=True)
+
