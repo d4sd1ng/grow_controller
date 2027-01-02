@@ -1,0 +1,85 @@
+name: C3 ESP32-C3 Compile (VPS)
+
+on:
+  # Public repository: never send fork PR code to the VPS.
+  push:
+    branches: [main, develop, "feature/**", "fix/**"]
+    paths:
+      - "firmware/C3/**"
+      - ".github/workflows/c3-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  c3-esp32:
+    runs-on: [self-hosted, linux, vps]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm runner and locked hardware outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Runner: $RUNNER_NAME; OS: $RUNNER_OS; commit: $GITHUB_SHA"
+          grep -Eq 'HARDWARE_OUTPUTS_ARMED[[:space:]]*=[[:space:]]*false;' firmware/C3/C3.ino
+          if grep -Eq 'PCA_FAN_FIRST|applyFan\(' firmware/C3/C3.ino; then
+            echo "Obsolete PCA fan control found"
+            exit 1
+          fi
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and ArduinoJson in isolated build directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_root="$(mktemp -d "$RUNNER_TEMP/grow-c3.XXXXXX")"
+          echo "C3_BUILD_ROOT=$build_root" >> "$GITHUB_ENV"
+          cat > "$build_root/arduino-cli.yaml" <<EOF
+          board_manager:
+            additional_urls:
+              - https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          directories:
+            data: "$build_root/data"
+            downloads: "$build_root/downloads"
+            user: "$build_root/user"
+          EOF
+          arduino-cli --config-file "$build_root/arduino-cli.yaml" core update-index
+          arduino-cli --config-file "$build_root/arduino-cli.yaml" core install esp32:esp32@3.3.12
+          arduino-cli --config-file "$build_root/arduino-cli.yaml" lib update-index
+          arduino-cli --config-file "$build_root/arduino-cli.yaml" lib install "ArduinoJson@7.4.3"
+      - name: Generate dummy build-only credentials
+        shell: bash
+        run: |
+          mkdir -p "$C3_BUILD_ROOT/C3"
+          cp -a firmware/C3/. "$C3_BUILD_ROOT/C3/"
+          cat > "$C3_BUILD_ROOT/C3/device_secrets.h" <<'EOF'
+          #pragma once
+          const char *WIFI_SSID = "CI_NO_WIFI";
+          const char *WIFI_PASS = "CI_NON_SECRET_PLACEHOLDER";
+          const char *TELEMETRY_API_KEY = "CI_DUMMY_KEY_ONLY";
+          EOF
+      - name: Compile C3 SuperMini (no upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          arduino-cli --config-file "$C3_BUILD_ROOT/arduino-cli.yaml" compile \
+            --fqbn esp32:esp32:esp32c3 --warnings all "$C3_BUILD_ROOT/C3" \
+            2>&1 | tee "$C3_BUILD_ROOT/compile.log"
+      - name: Upload compile log
+        if: always() && env.C3_BUILD_ROOT != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: c3-esp32-compile-log
+          path: ${{ env.C3_BUILD_ROOT }}/compile.log
+          if-no-files-found: warn
+      - name: Clean isolated build directory
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${C3_BUILD_ROOT:-}" && "$C3_BUILD_ROOT" == "$RUNNER_TEMP"/grow-c3.* ]]; then
+            rm -rf -- "$C3_BUILD_ROOT"
+          fi
