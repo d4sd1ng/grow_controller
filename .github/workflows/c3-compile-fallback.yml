@@ -1,0 +1,36 @@
+name: C3 compile-only fallback (isolated)
+on:
+  push:
+    branches: [fix/telemetry-climate-forecast-v2]
+    paths:
+      - ".github/workflows/c3-compile-fallback.yml"
+      - "firmware/C3/**"
+      - "scripts/compile_c3_local.sh"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  c3-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile C3 without hardware or deployment
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/c3-results"
+          TMPDIR="$RUNNER_TEMP/c3-results" bash scripts/compile_c3_local.sh "$GITHUB_WORKSPACE" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-build-results
+          path: |
+            ${{ runner.temp }}/c3-results/grow-c3-build.*/compile.log
+            ${{ runner.temp }}/c3-results/grow-c3-build.*/dependency-install.log
+            ${{ runner.temp }}/c3-results/grow-c3-build.*/toolchain.log
+            ${{ runner.temp }}/c3-results/grow-c3-build.*/exit-code.txt
+            ${{ runner.temp }}/c3-results/grow-c3-build.*/output/*.bin
+          if-no-files-found: warn
