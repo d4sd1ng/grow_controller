@@ -22,22 +22,22 @@ c3={
  'QREV':pairs('REV_GATE','12V_FUSED','+12V_IN'), 'DZ1':pairs('+12V_IN','REV_GATE'),
  'RREV':pairs('REV_GATE','GND'), 'U_BUCK':pairs('+12V_IN','GND','+5V_BUCK'),
  'D1':pairs('+5V_DIODE','+5V_BUCK'), 'JP1':pairs('+5V_DIODE','+5V_PROTECTED'),
- 'K1':pairs('GND','CTRL1_GPIO','GND','CTRL2_GPIO','GND','CTRL3_GPIO','GND','CTRL4_GPIO','FAN_SW','+12V_IN','FAN2_SW','+12V_IN'),
+ 'K1':pairs('GND','CTRL1_GPIO','GND','CTRL2_GPIO','GND','CTRL3_GPIO','GND','CTRL4_GPIO','','','',''),
  'K2':pairs(*[n for i in range(1,7) for n in ('+12V_IN',f'M{i}_SW')]),
  'K3':pairs('GND','CTRL5_GPIO'),
  'J_PCA_CTRL':pairs('GND','PCA_OE_GPIO20','I2C_SCL_GPIO10','I2C_SDA_GPIO7','3V3_LOGIC',''),
- 'J_PCA_PWM':pairs(*[f'M{i}_CTRL' for i in range(1,7)],'FAN_CTRL','FAN2_CTRL'),
+ 'J_PCA_PWM':pairs(*[f'M{i}_CTRL' for i in range(1,7)],'',''),
  'R_OE':pairs('3V3_LOGIC','PCA_OE_GPIO20'), 'C_PCA':pairs('3V3_LOGIC','GND'),
  'CBIN':pairs('+12V_IN','GND'), 'CBOUT':pairs('+5V_BUCK','GND'),'CIN':pairs('+12V_IN','GND'),
  'U_C3':pairs('+5V_PROTECTED','GND','3V3_LOGIC','CTRL4_GPIO','CTRL3_GPIO','','CTRL2_GPIO','CTRL1_GPIO','CTRL5_GPIO','','I2C_SDA_GPIO7','','','I2C_SCL_GPIO10','PCA_OE_GPIO20','')
 }
-for a in [f'M{i}' for i in range(1,7)]+['FAN','FAN2']:
+for a in [f'M{i}' for i in range(1,7)]:
     c3['Q'+a]=pairs(a+'_GATE',a+'_SW','GND')
     c3['D'+a]=pairs('+12V_IN',a+'_SW')
     c3['RG_'+a]=pairs(a+'_DRV',a+'_GATE')
     c3['RPD_'+a]=pairs('GND',a+'_GATE')
     c3['RIN_'+a]=pairs(a+'_CTRL','GND')
-for i,(a,z) in enumerate([('M1','M2'),('M3','M4'),('M5','M6'),('FAN','FAN2')],1):
+for i,(a,z) in enumerate([('M1','M2'),('M3','M4'),('M5','M6')],1):
     c3['U_DRV'+str(i)]=pairs('',a+'_CTRL','GND',z+'_CTRL',z+'_DRV','+5V_BUCK',a+'_DRV','')
     for prefix in ['CD','CDX']:c3[prefix+str(i)]=pairs('+5V_BUCK','GND')
 sensor={
@@ -64,6 +64,15 @@ for name,contract in [('c3_terminal_THT_CANDIDATE_NOT_FOR_ORDER.kicad_pcb',c3),(
                 assert not isinstance(track,p.PCB_VIA)
                 assert p.ToMM(track.GetWidth())>=1.6
         print('Power nets: >=1.6mm, no vias.')
+        refs={f.GetReference() for f in board.GetFootprints()}
+        assert len(refs)==66 and len(contract)==58
+        assert not any('FAN' in ref or ref in {'U_DRV4','CD4','CDX4'} for ref in refs)
+        assert not any('FAN' in pad.GetNetname() for fp in board.GetFootprints() for pad in fp.Pads())
+        assert not any('FAN' in track.GetNetname() for track in board.GetTracks())
+        for track in board.GetTracks():
+            if track.GetNetname().endswith('_SW'):
+                assert p.ToMM(track.GetWidth())>=.8
+        print('No fan power footprints or PCB fan nets. Existing relay and pump net contracts unchanged.')
     else:
         for i,j,dx,dy in [('H5','H8',36,25.4),('H9','H12',35,25)]:
             fs={f.GetReference():f for f in board.GetFootprints()}

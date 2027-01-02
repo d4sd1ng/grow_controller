@@ -1,4 +1,5 @@
-c3_terminal_THT_CANDIDATE_NOT_FOR_ORDER.kicad_pcb checked 71 footprints; SMD pads: 0
+c3_terminal_THT_CANDIDATE_NOT_FOR_ORDER.kicad_pcb checked 58 footprints; SMD pads: 0
 Power nets: >=1.6mm, no vias.
+No fan power footprints or PCB fan nets. Existing relay and pump net contracts unchanged.
 sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb checked 19 footprints; SMD pads: 0
 Sensor module hole patterns verified.
