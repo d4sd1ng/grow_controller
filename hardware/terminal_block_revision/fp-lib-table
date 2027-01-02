@@ -3,4 +3,5 @@
   (lib (name "Grow_Controller_C3")(type "KiCad")(uri "${KIPRJMOD}/../cad_c3/Grow_Controller_C3.pretty")(options "")(descr ""))
   (lib (name "Grow_Controller_Sensor")(type "KiCad")(uri "${KIPRJMOD}/../cad/Grow_Controller_Sensor.pretty")(options "")(descr ""))
   (lib (name "TerminalBlock_Candidate")(type "KiCad")(uri "${KIPRJMOD}/TerminalBlock_Candidate.pretty")(options "")(descr ""))
+  (lib (name "Grow_Controller_THT")(type "KiCad")(uri "${KIPRJMOD}/Grow_Controller_THT.pretty")(options "")(descr ""))
 )
