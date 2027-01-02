@@ -6,7 +6,7 @@ Stand: 15.11.2026. **Drei Betriebs-Firmwares plus ein eigenstaendiger Kalibrier-
 | --- | --- | --- | --- |
 | Sensor | `firmware/Sensor/Sensor.ino` | ESP32-Pro-Controller mit optionalem externen SSD1306-OLED, ADS1115, DHT22 und DS18B20 | Serielle Live-Messwerte im Korrektur-Branch; Hardwaretest offen |
 | Remote | `firmware/Remote/Remote.ino` | CYD ESP32-2432S028R mit LVGL 8.4 / TFT_eSPI | Neu strukturierte 320×240-Querformatoberfläche, Hardwaretest offen |
-| C3 | `firmware/C3/C3.ino` | ESP32-C3 SuperMini + PCA9685 | Hardwareausgänge gesperrt, fünf Dosierkanäle, Hardwaretest offen |
+| C3 | `firmware/C3/C3.ino` | ESP32-C3 SuperMini + PCA9685 | Hardwareausgänge gesperrt, sechs Pumpenkanäle, Hardwaretest offen |
 | Kalibrierung (temporär) | `firmware/ph_calibration_tool/ph_calibration_tool.ino` | Das gleiche Sensor-ESP32 mit ADS1115 und DS18B20 | Ursprünglicher Sketch aus `hardware-v2-firmware` angepasst; Kompilierung/Hardwaretest offen |
 
 **Nur der separate Kalibrier-Sketch ersetzt auf dem Sensor-ESP32 voruebergehend `Sensor.ino`; nach Kalibrierung kommt `Sensor.ino` zurueck.** Andere Rollen/Firmwares bleiben unangetastet. Es gibt kein Installationsskript, das Dateien anderer Geräte überschreibt. Der Arduino-Sketchname entspricht immer dem jeweiligen Ordnernamen.
@@ -25,7 +25,7 @@ Die Datei `Remote/TFT_eSPI_User_Setup.h` ist eine *Referenzkonfiguration* für d
 
 ## C3
 
-Fünf 12-V-Dosierpumpen an PCA9685-Ausgängen 0–4 vorgesehen; PCA-Kanal 5 ist unbenutzt. Die beiden Lüftergruppen bleiben auf PCA-Kanälen 6 und 7. Die vorhandenen fünf SSR-Steuersignale bleiben im Code. `HARDWARE_OUTPUTS_ARMED=false`, alle Dosier-Maximalzeiten sind 0: Es erfolgen **keine** wirksamen Leistungsschaltungen vor gesonderter Hardwarevalidierung. Diese Dokumentation umfasst keine 230-V-Verdrahtung. Die C3-Firmware erwartet den Sensor unter `grow-sensor.local:8081`, die Abstimmung der APIs ist noch nicht auf Hardware bestätigt.
+Sechs 12-V-Pumpenanschlüsse an PCA9685-Ausgängen 0–5 vorbereitet (fünf zunächst genutzt). OUT6/7 sind unbeschaltet. Die vier LED-Kühllüfter laufen in zwei Gruppen an einem eigenen 12-V-Netzteil mit zwei Ausgängen; beide werden gemeinsam über das vorhandene Relais bei voller Leistung geschaltet. Die C3-PCA-Lüfter-API meldet 503 `fan_control_external_relay`; die Legacy-Statusfelder sind ohne externe Rückmeldung kein Istwert. Die Relais-GPIO-Zuordnung bleibt unverändert. Die vorhandenen fünf SSR-Steuersignale bleiben im Code. `HARDWARE_OUTPUTS_ARMED=false`, alle Dosier-Maximalzeiten sind 0: Es erfolgen **keine** wirksamen Leistungsschaltungen vor gesonderter Hardwarevalidierung. Diese Dokumentation umfasst keine 230-V-Verdrahtung. Die C3-Firmware erwartet den Sensor unter `grow-sensor.local:8081`, die Abstimmung der APIs ist noch nicht auf Hardware bestätigt.
 
 ## Lokaler Update- und Build-Ablauf
 

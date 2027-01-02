@@ -1,5 +1,7 @@
 # Grow-Controller — C3-Steuerplatine, Planungsstand 15.11.2026
 
+> **Aktuelle verbindliche Korrektur – 02.01.2027:** LED-Kühlung extern: vier 120-mm-Lüfter (2×2), je 12 V/0,3 A, ein separates 12-V-Netzteil mit zwei Ausgängen, gemeinsames vorhandenes Relais, ausschließlich EIN/AUS bei voller Leistung. Keine Lüfterleistungsstufe auf der C3-Platine; PCA OUT0–5 Pumpen, OUT6/7 NC. K1.9–12 NC; bestehende Relais-Steueranschlüsse K1.1–8 und K3 unverändert. Historische Lüfteranforderungen und PCB-Fertigungsstände weiter unten sind diesbezüglich überholt; verbindlicher aktueller Prüfstand: [THT-Fertigungsprüfung](terminal_block_revision/ORDER_GATE_THT_20270102.md).
+
 **Status:** Planungsgrundlage, **kein** freigegebener Schaltplan, Layout oder Fertigungsdatensatz.
 
 ## Festgelegte Ausstattung

@@ -1,5 +1,5 @@
 # Sensorplatine – Stückliste Schraubklemmen-Revision (Entwurf)
-Stand: 30.11.2026. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb, Blob 837bfb6cb4164109826921bda4fb99a3bb27dcaf; Werte aus SENSOR_PCB_BOM_REV_A.md. Alle 31 Footprints abgeglichen. Keine Fertigungsfreigabe.
+Stand: 02.01.2027. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad_pcb, Blob 837bfb6cb4164109826921bda4fb99a3bb27dcaf; Werte aus SENSOR_PCB_BOM_REV_A.md. Alle 31 Footprints abgeglichen. Keine Fertigungsfreigabe.
 
 | Position | Menge | Ausführung | Status |
 |---|---:|---|---|
@@ -16,12 +16,12 @@ Stand: 30.11.2026. Quelle: sensor_terminal_routing_CANDIDATE_NOT_FOR_ORDER.kicad
 | R_RGB_R/G/B | 3 | 220 Ω, axial THT, 7,62 mm | LED-Daten prüfen |
 | R_I2C0/1_SDA/SCL | 0 | 4 unbestückte Widerstandspositionen (DNP) | nicht bestellen |
 | H1–H4 | 4 | NPTH Ø3,2 mm | Trägerplatinenbefestigung |
-| H5–H12 | 8 | NPTH Ø3,2 mm | vorläufige Modulbefestigungen |
-| Messmodul pH | 1 | PH4502C mit BNC | mechanisch vorgesehen, vorhandenes Modul |
-| Messmodul TDS | 1 | CQRobot CQRSENTDS01 | mechanisch vorgesehen, vorhandenes Modul |
+| H5–H12 | 8 | NPTH Ø3,2 mm | bestätigte Modulbefestigungen |
+| Messmodul pH | 1 | PH4502C mit BNC | Lochbild vom Nutzer bestätigt, vorhandenes Modul |
+| Messmodul TDS | 1 | CQRobot CQRSENTDS01 | Lochbild vom Nutzer bestätigt, vorhandenes Modul |
 | Modul-Abstandshalter | 8 | M3 | Höhe und Gewindeart noch offen |
 | Platinen-Abstandshalter | 4 | M3 | Höhe und Gewindeart noch offen |
 | Modulbefestigung | 8 | M3-Schrauben | Länge abhängig von Abstandshalter |
 | Platinenbefestigung | 4 | M3-Schrauben | Länge abhängig von Gehäuse |
 
-19 elektrische Footprints, 12 Montagebohrungen; keine Phoenix-Stecker, keine SMD-Bestückung auf der Trägerplatine. DRC 0 für den vorherigen Blob 03335db74a6e7ae5dd0795b0d805454e8f35c016 (https://github.com/d4sd1ng/homepage/actions/runs/46160979728); der neue Blob mit Modulbohrungen ist noch nicht abschließend geprüft. Modul-Lochbilder und Anschlussfreiräume vorläufig, reale Passung und elektrische Verifikation offen. Keine Preise oder Verfügbarkeit verifiziert. Keine Fertigungsfreigabe.
+19 elektrische Footprints, 12 Montagebohrungen; keine Phoenix-Stecker, keine SMD-Bestückung auf der Trägerplatine. KiCad 10.0.8 DRC: 0 Verstöße, 0 offene Verbindungen für den unveränderten aktuellen PCB-Blob; 19/19 elektrische Footprints gegen Pad-Netz-Vertrag geprüft. Lochbilder: CQRSENTDS01 36×25,4 mm und PH4502C 35×25 mm vom Nutzer bestätigt und im Board nachgemessen. Keine Preise/Verfügbarkeit geprüft; vollständiger Schaltplan/ERC nicht belegt. Fertigungsprüfstand siehe ORDER_GATE_THT_20270102.md.

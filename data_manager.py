@@ -1,4 +1,5 @@
 import math
+import json
 import random
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -30,6 +31,15 @@ def _json_safe_extras(data_point: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def parse_extras(value: Any) -> dict:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except (ValueError, TypeError):
+            return {}
+    return value if isinstance(value, dict) else {}
+
+
 class DataManager:
     """
     Normalizes incoming readings (local sim + optional ESP payload), persists to SQLite,
@@ -42,6 +52,7 @@ class DataManager:
         db_path: str | Path | None = None,
         retention_days: int | None = None,
     ) -> None:
+        self._explicit_db = db_path is not None
         if db_path is not None:
             rd = retention_days if retention_days is not None else get_grow_data_retention_days()
             self._store = TelemetryStore(db_path, rd)
@@ -61,7 +72,15 @@ class DataManager:
     def add_data_point(self, data_point: dict[str, Any]) -> None:
         row = self._normalize_row(data_point)
         extras = _json_safe_extras(data_point)
-        self._store.insert_reading(row, extras if extras else None)
+        # Legacy fixed DB columns are NOT NULL. Preserve observation validity separately.
+        extras["observed_relays"] = {
+            k: data_point[k] for k in ("circulation_vent", "exhaust_vent", "heater", "pump", "light", "lamp_cooling")
+            if isinstance(data_point.get(k), bool)
+        }
+        device = extras.get("device_info")
+        if isinstance(device, dict) and device.get("actuator_controller") == "esp32_c3_offline":
+            extras["observed_relays"] = {}
+        self._store.insert_reading(row, extras)
 
     def ping_db(self) -> None:
         self._store.ping()
@@ -70,7 +89,13 @@ class DataManager:
         return self._store.query_range(start_time, end_time)
 
     def get_latest_reading(self) -> dict[str, Any] | None:
-        return self._store.fetch_latest()
+        row = self._store.fetch_latest()
+        if row is not None:
+            extras = parse_extras(row.get("extras"))
+            row["source"] = extras.get("ingest_source", "legacy_unknown")
+            row["observed_relays"] = extras.get("observed_relays", {})
+            row["received_at_utc"] = extras.get("received_at_utc")
+        return row
 
     def get_control_state(self) -> dict[str, Any]:
         return self._store.get_control_state()
@@ -101,34 +126,63 @@ class DataManager:
         df = self._store.query_range(start, end)
         if df.empty:
             return []
-        n = len(df)
         cap = max(10, min(2000, max_points))
-        if n > cap:
-            step = max(1, math.ceil(n / cap))
-            df = df.iloc[::step]
-        out: list[dict[str, Any]] = []
+        metrics = ("air_temperature", "humidity", "ec", "ph", "water_temperature",
+                   "case_temperature", "light_level", "vpd", "vpd_air", "leaf_temperature_c",
+                   "tds_ppm", "level_liters", "level_percent",
+                   "dht1_temperature", "dht1_humidity", "dht2_temperature", "dht2_humidity",
+                   "dht3_temperature", "dht3_humidity")
+        out = []
         for ts_idx, row in df.iterrows():
-            t = row.get("air_temperature")
-            rh = row.get("humidity")
-            if pd.isna(t) or pd.isna(rh):
-                continue
-            tf = float(t)
-            rhf = float(rh)
-            ts_str = ts_idx.isoformat() if hasattr(ts_idx, "isoformat") else str(ts_idx)
-            point: dict[str, Any] = {
-                "ts": ts_str,
-                "air_temperature": tf,
-                "humidity": rhf,
-                "vpd": calculate_vpd(tf, rhf),
-            }
-            for key in ("ec", "ph", "water_temperature"):
-                v = row.get(key)
-                if v is not None and not pd.isna(v):
-                    point[key] = float(v)
+            extras = parse_extras(row.get("extras_json"))
+            point = {"ts": ts_idx.isoformat(), "received_at_utc": extras.get("received_at_utc"),
+                     "source": extras.get("ingest_source", "legacy_unknown")}
+            for key in metrics:
+                value = row.get(key) if key in STORE_COLUMNS else extras.get(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                    point[key] = float(value)
+            if "vpd" in point:
+                point["vpd_source"] = extras.get("vpd_source", "historical_unspecified")
+            elif "vpd" not in extras and "air_temperature" in point and "humidity" in point:
+                point["vpd"] = calculate_vpd(point["air_temperature"], point["humidity"])
+                point["vpd_source"] = "server_estimate_leaf_minus_2c"
+            low, high = extras.get("vpd_target_min_kpa"), extras.get("vpd_target_max_kpa")
+            if (point["source"] == "sensor_esp32_authenticated"
+                    and point.get("vpd_source") in ("verified_infrared_leaf", "leaf_air_minus_2c")
+                    and "vpd" in point and not extras.get("calibration_active")
+                    and isinstance(low, (int, float)) and isinstance(high, (int, float))
+                    and math.isfinite(low) and math.isfinite(high) and 0 <= low <= high <= 10):
+                point["vpd_target_samples"] = 1
+                point["vpd_target_hits"] = int(low <= point["vpd"] <= high)
+            else:
+                point["vpd_target_samples"] = point["vpd_target_hits"] = 0
+            if isinstance(extras.get("observed_relays"), dict):
+                point["observed_relays"] = extras["observed_relays"]
             out.append(point)
+        if len(out) > cap:
+            # Time-ordered buckets; retain the latest valid value and extrema for each metric.
+            buckets = []
+            for i in range(cap):
+                rows = out[i * len(out) // cap:(i + 1) * len(out) // cap]
+                point = dict(rows[-1])
+                point["sample_count"] = len(rows)
+                point["vpd_target_samples"] = sum(r["vpd_target_samples"] for r in rows)
+                point["vpd_target_hits"] = sum(r["vpd_target_hits"] for r in rows)
+                sources = {r["source"] for r in rows}
+                point["source"] = next(iter(sources)) if len(sources) == 1 else "mixed"
+                point["bucket_start"] = rows[0]["ts"]
+                point["ranges"] = {}
+                for key in metrics:
+                    samples = [r[key] for r in rows if key in r]
+                    if samples:
+                        point["ranges"][key] = {"min": min(samples), "max": max(samples), "count": len(samples)}
+                buckets.append(point)
+            return buckets
         return out
 
     def generate_mock_data(self) -> None:
+        if not self._explicit_db:
+            raise RuntimeError("Mock data requires an explicit isolated database")
         end_time = datetime.now()
         start_time = end_time - timedelta(days=7)
         date_range = pd.date_range(start=start_time, end=end_time, freq="5min")

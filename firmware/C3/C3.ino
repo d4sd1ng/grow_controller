@@ -1,5 +1,5 @@
 /*
- Grow Controller - C3 SuperMini - Aktor-Firmware 1.2.1 (5 dosing channels)
+ Grow Controller - C3 SuperMini - Aktor-Firmware 1.2.3 (6 pump channels; LED cooling external)
  Kein OLED. Kein Sensor-Eingriff. Die Leistungsausgaenge sind bis zur
  Hardware-Freigabe standardmaessig elektronisch gesperrt.
 
@@ -9,7 +9,7 @@
 
  LVGL -> C3:
  GET  /api/v1/actuator/state
- POST /api/v1/actuator/fans   {"fan_group_1":true,"fan_group_2":false}
+ POST /api/v1/actuator/fans   (503: external relay, no PCA fan output)
  POST /api/v1/actuator/dose   {"pump":1,"duration_ms":500}
  POST /api/v1/actuator/stop   (Software-Sperre bis Neustart)
 
@@ -56,7 +56,7 @@ static constexpr uint8_t PIN_I2C_SCL = 10;
 static constexpr uint8_t PIN_PCA_OE = 20;  // PCA9685 /OE, HIGH = deaktiviert
 static constexpr uint8_t PCA_ADDR = 0x40;
 static constexpr uint8_t PCA_DOSE_FIRST = 0;  // PCA OUT0..5: 6 Dosierpumpen
-static constexpr uint8_t PCA_FAN_FIRST = 6;   // PWM-Ausgaenge 6-7: 2 Lueftergruppen
+// PCA OUT6..15 bleiben unbeschaltet. LED-Kuehlung: externes Netzteil / vorhandenes Relais.
 static constexpr uint32_t COMMAND_TIMEOUT_MS = 10000UL;
 static constexpr uint32_t SENSOR_POLL_MS = 1000UL;
 static constexpr uint32_t STATUS_POST_MS = 3000UL;
@@ -70,7 +70,6 @@ bool outputsEnabled = false;  // OE bleibt gesperrt, bis ein gueltiger Sensorbef
 bool stoppedLatch = false;
 bool cycleStopped = true; // Erst gueltiger Sensor-Start erlaubt Steuerbefehle.
 bool ssr[5] = {};
-bool fans[2] = {};
 int8_t activeDose = -1;
 uint32_t doseStartMs = 0;
 uint32_t doseTimeMs = 0;
@@ -130,7 +129,6 @@ void shutAllOutputs() {
     hardwareReady = false;
     stoppedLatch = true;
   }
-  for (int i = 0; i < 2; ++i) fans[i] = false;
   activeDose = -1;
   doseTimeMs = 0;
 }
@@ -141,6 +139,8 @@ void faultStop(const char *reason) {
   stoppedLatch = true;
 }
 bool writeOutputPca(uint8_t channel, bool value) {
+  // Only the six fitted pump channels are allowed to be activated.
+  if (channel >= PCA_DOSE_FIRST + DOSING_PUMP_COUNT) return false;
   if (!hardwareReady || !outputsEnabled || stoppedLatch) return false;
   if (!setPcaChannel(channel, value)) {
     faultStop("PCA9685 I2C");
@@ -193,11 +193,6 @@ bool applySsr(int channel, bool value) {
   ssr[channel] = value;
   return true;
 }
-bool applyFan(int channel, bool value) {
-  if (channel < 0 || channel >= 2 || !writeOutputPca(PCA_FAN_FIRST + channel, value)) return false;
-  fans[channel] = value;
-  return true;
-}
 
 bool keyOkay() {
   if (!TELEMETRY_API_KEY || !TELEMETRY_API_KEY[0]) {
@@ -223,7 +218,7 @@ void stateApi() {
   if (!keyOkay()) return;
   StaticJsonDocument<1024> d;
   d["ok"] = true;
-  d["firmware"] = "c3-1.2.2-pca9685-6ch";
+  d["firmware"] = "c3-1.2.3-pca9685-6ch";
   d["hardware_ready"] = hardwareReady && outputsEnabled;
   d["hardware_config_valid"] = hardwareReady;
   d["pca9685_detected"] = pcaAvailable;
@@ -237,8 +232,11 @@ void stateApi() {
   JsonObject r = d.createNestedObject("relays");
   for (int i = 0; i < 5; ++i) r[SSR_KEY[i]] = ssr[i];
   JsonObject f = d.createNestedObject("fans");
-  f["fan_group_1"] = fans[0];
-  f["fan_group_2"] = fans[1];
+  // Legacy booleans are not external-relay feedback; availability is explicit.
+  f["fan_group_1"] = false;
+  f["fan_group_2"] = false;
+  d["fan_control_available"] = false;
+  d["fan_state_known"] = false;
   JsonObject p = d.createNestedObject("dosing");
   p["active_pump"] = activeDose < 0 ? 0 : activeDose + 1;
   p["channel_count"] = DOSING_PUMP_COUNT;
@@ -257,25 +255,8 @@ void stateApi() {
 }
 void fanApi() {
   if (!keyOkay()) return;
-  if (cycleStopped) return replyError(423, "cycle_stopped");
-  if (!hardwareReady || !outputsEnabled || stoppedLatch) return replyError(503, "hardware_locked");
-  if (!lastCommandMs || millis() - lastCommandMs > COMMAND_TIMEOUT_MS)
-    return replyError(503, "sensor_offline");
-  StaticJsonDocument<256> d;
-  if (deserializeJson(d, api.arg("plain")) || !d.is<JsonObject>())
-    return replyError(400, "invalid_json");
-  JsonObject obj = d.as<JsonObject>();
-  if (obj.size() == 0 || obj.size() > 2) return replyError(422, "invalid_fields");
-  for (JsonPair kv : obj) {
-    const char *k = kv.key().c_str();
-    if ((strcmp(k, "fan_group_1") && strcmp(k, "fan_group_2")) ||
-        !kv.value().is<bool>()) return replyError(422, "invalid_fields");
-  }
-  bool next[2] = {fans[0], fans[1]};
-  if (obj.containsKey("fan_group_1")) next[0] = obj["fan_group_1"].as<bool>();
-  if (obj.containsKey("fan_group_2")) next[1] = obj["fan_group_2"].as<bool>();
-  if (!applyFan(0, next[0]) || !applyFan(1, next[1])) return replyError(503, "io_failed");
-  api.send(200, "application/json", "{\"ok\":true}");
+  // The legacy endpoint is retained but never switches a PCA or relay output.
+  return replyError(503, "fan_control_external_relay");
 }
 void doseApi() {
   if (!keyOkay()) return;
@@ -396,7 +377,7 @@ void sendStatus() {
   // Report real state only; pending sensor dosing commands are NOT implemented.
   StaticJsonDocument<1024> d;
   d["device_id"] = "grow_power_c3_01";
-  d["firmware_version"] = "1.2.1";
+  d["firmware_version"] = "1.2.3";
   d["pump_count"] = DOSING_PUMP_COUNT;
   d["outputs_enabled"] = hardwareReady && outputsEnabled && !stoppedLatch;
   d["pump_active"] = activeDose < 0 ? 0 : activeDose + 1;
@@ -409,7 +390,8 @@ void sendStatus() {
                     lastCommandMs == 0 || millis() - lastCommandMs > COMMAND_TIMEOUT_MS;
   JsonObject actual = d.createNestedObject("actual");
   for (int i = 0; i < 5; ++i) actual[SSR_KEY[i]] = ssr[i];
-  actual["lamp_cooling"] = false; // C3 firmware has no lamp-cooling driver.
+  actual["lamp_cooling"] = false; // Legacy field; external relay state not measured here.
+  d["lamp_cooling_state_known"] = false;
   String body;
   serializeJson(d, body);
   HTTPClient http;
